@@ -8,6 +8,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
+    "escenarios": "tsc -p src/escenarios/tsconfig.json && node dist/escenarios/index.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "repository": {
