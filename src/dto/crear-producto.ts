@@ -1,4 +1,4 @@
-export interface crearProductoDto {
+export interface CrearProductoDto {
     nombre: string;
     descripcion: string;
     precioCentavos: number;

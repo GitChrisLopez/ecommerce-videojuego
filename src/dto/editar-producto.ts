@@ -1,4 +1,4 @@
-export interface editarProductoDto {
+export interface EditarProductoDto {
     id: string;
     nombre?: string;
     descripcion?: string;

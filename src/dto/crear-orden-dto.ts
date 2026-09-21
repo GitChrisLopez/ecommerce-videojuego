@@ -1,4 +1,4 @@
-export interface crearOrdenDto {
+export interface CrearOrdenDto {
     usuarioId: string;
     direccionEnvio: string;
     contactoEnvio: string;

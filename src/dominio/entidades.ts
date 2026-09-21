@@ -1,15 +1,15 @@
-export interface carrito {
+export interface Carrito {
     id: string;
-    items: itemCarrito[];
+    items: ItemCarrito[];
     usuarioId: string;
 }
 
-export interface itemCarrito {
+export interface ItemCarrito {
     cantidad: number;
     productoId: string;
 }
 
-export interface producto {
+export interface Producto {
     id: string;
     nombre: string;
     descripcion: string;
@@ -24,14 +24,14 @@ export interface producto {
 
 export type Rol = 'ADMINISTRADOR' | 'CLIENTE';
 
-export interface usuario {
+export interface Usuario {
     id: string;
     nombre: string;
     correo: string;
     rol: Rol;
 }
 
-export interface detalleOrden {
+export interface DetalleOrden {
     nombreProducto: string;
     precioUnitarioCentavos: number;
     cantidad: number;
@@ -39,35 +39,41 @@ export interface detalleOrden {
     productoId: string;
 }
 
-export type estadoOrden = 'PENDIENTE' | 'PROCESANDO' | 'ENVIADO' | 'ENTREGADO' | 'CANCELADO';
+export type EstadoOrden = 'PENDIENTE' | 'PROCESANDO' | 'ENVIADO' | 'ENTREGADO' | 'CANCELADO';
 
-export interface orden {
+export interface Orden {
     id: string;
     numero: string;
     fecha: Date;
-    estado: estadoOrden;
+    estado: EstadoOrden;
     compradorNombre: string;
     compradorCorreo: string;
     direccionEnvio: string;
     contactoEnvio: string;
     totalCentavos: number;
     destinatario: string;
-    detalles: detalleOrden[];
+    detalles: DetalleOrden[];
     usuarioId: string;
 }
 
-export type motivoAjuste = 'STOCK' | 'MERMA' | 'CORRECCION';
+export type MotivoAjuste = 'STOCK' | 'MERMA' | 'CORRECCION';
 
-export interface ajusteInventario {
+export interface AjusteInventario {
     id: string;
     fecha: Date;
     variacion: number;
-    motivo: motivoAjuste;
+    motivo: MotivoAjuste;
     usuarioId: string;
     productoId: string;
 }
 
-export interface categoria {
+export interface Categoria {
     id: string;
     nombre: string;
+}
+
+export interface BibliotecaItem {
+  usuarioId: string;
+  productoId: string;
+  keyAsignada: string;
 }

@@ -1,5 +1,4 @@
-export interface editarCategoriaDto {
+export interface EditarCategoriaDto {
     id: string;
     nombre?: string;
-    descripcion?: string;
 }

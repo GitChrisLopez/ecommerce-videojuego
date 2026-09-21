@@ -1,4 +1,4 @@
-export interface crearCategoriaDTO {
+export interface CrearCategoriaDTO {
+    id: string;
     nombre: string;
-    descripcion: string;
 }

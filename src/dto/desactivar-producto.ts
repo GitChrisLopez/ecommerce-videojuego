@@ -1,4 +1,4 @@
-export interface desactivarProductoDto {
+export interface DesactivarProductoDto {
     id: string;
     activo: boolean;
 }

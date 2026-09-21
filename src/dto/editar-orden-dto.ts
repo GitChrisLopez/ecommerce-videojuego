@@ -1,4 +1,4 @@
-export interface editarOrdenDto {
+export interface EditarOrdenDto {
     ordenId: string;
     direccionEnvio?: string;
     contactoEnvio?: string;

@@ -1,9 +1,11 @@
-import {producto, usuario, orden,} from './entidades';
-export type nuevaOrden = Omit<orden, 'id' >;
-export interface tiendaRepository {
-    buscarUsuarioPorId(id: string): Promise<usuario | null>;
-    buscarProductoPorId(id: string): Promise<producto | null>;
-    actualizarProducto(producto: producto): Promise<producto>;
-    guardarOrden(orden: nuevaOrden): Promise<orden>;
-    guardarItem(item: producto): Promise<void>;
+import { Producto, Usuario, Orden, BibliotecaItem} from './entidades';
+
+export type nuevaOrden = Omit<Orden, 'id' >;
+
+export interface TiendaRepository {
+    buscarUsuarioPorId(id: string): Promise<Usuario | null>;
+    buscarProductoPorId(id: string): Promise<Producto | null>;
+    actualizarProducto(producto: Producto): Promise<Producto>;
+    guardarOrden(orden: nuevaOrden): Promise<Orden>;
+    guardarItemBiblioteca(item: BibliotecaItem): Promise<void>;
 }
