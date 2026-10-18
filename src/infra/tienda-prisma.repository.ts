@@ -109,6 +109,7 @@ export class TiendaPrismaRepository implements TiendaRepository {
     async listarCatalogo(filtros: FiltrosCatalogo): Promise<ListadoPaginado<ProductoCatalogo>> {
         const where: Prisma.ProductoWhereInput = {
             ...(filtros.incluirInactivos ? {} : { activo: true }),
+            ...(filtros.soloDisponibles ? { keys: { some: { estado: 'DISPONIBLE' } } } : {}),
             ...(filtros.texto ? { OR: [
                 { nombre: { contains: filtros.texto } },
                 { descripcion: { contains: filtros.texto } },
@@ -339,6 +340,14 @@ export class TiendaPrismaRepository implements TiendaRepository {
         return this.prisma.categoria.create({ data: categoria });
     }
 
+    async actualizarCategoria(categoria: Categoria): Promise<Categoria> {
+        return this.prisma.categoria.update({ where: { id: categoria.id }, data: { nombre: categoria.nombre } });
+    }
+
+    async eliminarCategoria(id: string): Promise<void> {
+        await this.prisma.categoria.delete({ where: { id } });
+    }
+
     async buscarCategoriaPorId(id: string): Promise<Categoria | null> {
         return this.prisma.categoria.findUnique({ where: { id } });
     }
@@ -349,6 +358,14 @@ export class TiendaPrismaRepository implements TiendaRepository {
 
     async guardarGenero(genero: Genero): Promise<Genero> {
         return this.prisma.genero.create({ data: genero });
+    }
+
+    async actualizarGenero(genero: Genero): Promise<Genero> {
+        return this.prisma.genero.update({ where: { id: genero.id }, data: { nombre: genero.nombre } });
+    }
+
+    async eliminarGenero(id: string): Promise<void> {
+        await this.prisma.genero.delete({ where: { id } });
     }
 
     async buscarGeneroPorId(id: string): Promise<Genero | null> {

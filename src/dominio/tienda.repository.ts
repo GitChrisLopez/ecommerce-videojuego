@@ -55,9 +55,13 @@ export interface TiendaRepository {
     guardarResena(resena: NuevaResena): Promise<Resena>;
     listarResenas(productoId?: string, usuarioId?: string): Promise<Resena[]>;
     guardarCategoria(categoria: Categoria): Promise<Categoria>;
+    actualizarCategoria(categoria: Categoria): Promise<Categoria>;
+    eliminarCategoria(id: string): Promise<void>;
     buscarCategoriaPorId(id: string): Promise<Categoria | null>;
     listarCategorias(): Promise<Categoria[]>;
     guardarGenero(genero: Genero): Promise<Genero>;
+    actualizarGenero(genero: Genero): Promise<Genero>;
+    eliminarGenero(id: string): Promise<void>;
     buscarGeneroPorId(id: string): Promise<Genero | null>;
     listarGeneros(): Promise<Genero[]>;
     guardarRelacionesCatalogo(

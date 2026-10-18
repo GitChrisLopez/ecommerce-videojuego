@@ -162,6 +162,7 @@ export class TiendaMemoriaRepository implements TiendaRepository {
             .filter((producto) => !texto || `${producto.nombre} ${producto.descripcion}`.toLocaleLowerCase().includes(texto))
             .filter((producto) => filtros.precioMinimoCentavos === undefined || producto.precioCentavos >= filtros.precioMinimoCentavos)
             .filter((producto) => filtros.precioMaximoCentavos === undefined || producto.precioCentavos <= filtros.precioMaximoCentavos)
+            .filter((producto) => !filtros.soloDisponibles || this.keys.some((key) => key.productoId === producto.id && key.estado === 'DISPONIBLE'))
             .filter((producto) => !filtros.categoriaId || this.productoCategorias.some((relacion) => relacion.productoId === producto.id && relacion.categoriaId === filtros.categoriaId))
             .filter((producto) => !filtros.generoId || this.productoGeneros.some((relacion) => relacion.productoId === producto.id && relacion.generoId === filtros.generoId));
         if (filtros.ordenarPor === 'NOMBRE_ASC') filtrados.sort((a, b) => a.nombre.localeCompare(b.nombre));
@@ -352,8 +353,24 @@ export class TiendaMemoriaRepository implements TiendaRepository {
     }
 
     async guardarCategoria(categoria: Categoria): Promise<Categoria> {
+        if (this.categorias.some((actual) => actual.id === categoria.id || actual.nombre.toLowerCase() === categoria.nombre.toLowerCase())) {
+            throw new Error('La categoría ya existe.');
+        }
         this.categorias.push(categoria);
         return categoria;
+    }
+
+    async actualizarCategoria(categoria: Categoria): Promise<Categoria> {
+        const indice = this.categorias.findIndex((actual) => actual.id === categoria.id);
+        if (indice < 0) throw new Error(`No existe la categoría ${categoria.id}.`);
+        if (this.categorias.some((actual) => actual.id !== categoria.id && actual.nombre.toLowerCase() === categoria.nombre.toLowerCase())) throw new Error('La categoría ya existe.');
+        this.categorias[indice] = categoria;
+        return categoria;
+    }
+
+    async eliminarCategoria(id: string): Promise<void> {
+        this.categorias = this.categorias.filter((categoria) => categoria.id !== id);
+        this.productoCategorias = this.productoCategorias.filter((relacion) => relacion.categoriaId !== id);
     }
 
     async buscarCategoriaPorId(id: string): Promise<Categoria | null> {
@@ -365,8 +382,24 @@ export class TiendaMemoriaRepository implements TiendaRepository {
     }
 
     async guardarGenero(genero: Genero): Promise<Genero> {
+        if (this.generos.some((actual) => actual.id === genero.id || actual.nombre.toLowerCase() === genero.nombre.toLowerCase())) {
+            throw new Error('El género ya existe.');
+        }
         this.generos.push(genero);
         return genero;
+    }
+
+    async actualizarGenero(genero: Genero): Promise<Genero> {
+        const indice = this.generos.findIndex((actual) => actual.id === genero.id);
+        if (indice < 0) throw new Error(`No existe el género ${genero.id}.`);
+        if (this.generos.some((actual) => actual.id !== genero.id && actual.nombre.toLowerCase() === genero.nombre.toLowerCase())) throw new Error('El género ya existe.');
+        this.generos[indice] = genero;
+        return genero;
+    }
+
+    async eliminarGenero(id: string): Promise<void> {
+        this.generos = this.generos.filter((genero) => genero.id !== id);
+        this.productoGeneros = this.productoGeneros.filter((relacion) => relacion.generoId !== id);
     }
 
     async buscarGeneroPorId(id: string): Promise<Genero | null> {

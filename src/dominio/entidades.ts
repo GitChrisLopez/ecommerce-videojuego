@@ -149,6 +149,7 @@ export interface FiltrosCatalogo {
     pagina?: number;
     limite?: number;
     incluirInactivos?: boolean;
+    soloDisponibles?: boolean;
 }
 
 export interface FiltrosOrden {
