@@ -8,14 +8,17 @@ datasource db {
 }
 
 model Usuario {
-  id            String   @id @default(cuid())
+  id            String       @id @default(cuid())
   nombre        String
-  correo        String   @unique
+  correo        String       @unique
   telefono      String
   passwordHash  String
-  rol           String   @default("CLIENTE")
-  creadoEn      DateTime @default(now())
-  actualizadoEn DateTime @updatedAt
+  rol           String       @default("CLIENTE")
+  creadoEn      DateTime     @default(now())
+  actualizadoEn DateTime     @updatedAt
+  carrito       Carrito?
+  ordenes       Orden[]
+  metodosPago   MetodoPago[]
 }
 
 model Producto {
@@ -33,6 +36,8 @@ model Producto {
   categorias           ProductoCategoria[]
   generos              ProductoGenero[]
   keys                 KeyDigital[]
+  carritoItems         ItemCarrito[]
+  detallesOrden        DetalleOrden[]
 
   @@index([activo, nombre])
   @@index([precioCentavos])
@@ -88,6 +93,90 @@ model KeyDigital {
   estado     String   @default("DISPONIBLE")
   creadoEn   DateTime @default(now())
   producto   Producto @relation(fields: [productoId], references: [id], onDelete: Restrict)
+  ordenId    String?
+  orden      Orden?   @relation(fields: [ordenId], references: [id], onDelete: Restrict)
 
   @@index([productoId, estado])
+  @@index([ordenId])
+}
+
+model Carrito {
+  id            String        @id @default(cuid())
+  usuarioId     String        @unique
+  creadoEn      DateTime      @default(now())
+  actualizadoEn DateTime      @updatedAt
+  usuario       Usuario       @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  items         ItemCarrito[]
+}
+
+model ItemCarrito {
+  carritoId  String
+  productoId String
+  cantidad   Int
+  carrito    Carrito  @relation(fields: [carritoId], references: [id], onDelete: Cascade)
+  producto   Producto @relation(fields: [productoId], references: [id], onDelete: Cascade)
+
+  @@id([carritoId, productoId])
+  @@index([productoId])
+}
+
+model Orden {
+  id              String         @id @default(cuid())
+  numero          String         @unique
+  fecha           DateTime       @default(now())
+  estado          String         @default("PENDIENTE_PAGO")
+  compradorNombre String
+  compradorCorreo String
+  totalCentavos   Int
+  usuarioId       String
+  usuario         Usuario        @relation(fields: [usuarioId], references: [id], onDelete: Restrict)
+  detalles        DetalleOrden[]
+  pagos           Pago[]
+  keys            KeyDigital[]
+
+  @@index([usuarioId, fecha])
+  @@index([estado, fecha])
+}
+
+model DetalleOrden {
+  id                     String   @id @default(cuid())
+  ordenId                String
+  productoId             String
+  nombreProducto         String
+  precioUnitarioCentavos Int
+  cantidad               Int
+  subtotalCentavos       Int
+  orden                  Orden    @relation(fields: [ordenId], references: [id], onDelete: Cascade)
+  producto               Producto @relation(fields: [productoId], references: [id], onDelete: Restrict)
+
+  @@index([ordenId])
+  @@index([productoId])
+}
+
+model MetodoPago {
+  id        String   @id @default(cuid())
+  usuarioId String
+  nombre    String
+  tipo      String   @default("SIMULADO")
+  activo    Boolean  @default(true)
+  creadoEn  DateTime @default(now())
+  usuario   Usuario  @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  pagos     Pago[]
+
+  @@index([usuarioId, activo])
+}
+
+model Pago {
+  id              String     @id @default(cuid())
+  ordenId         String
+  metodoPagoId    String
+  importeCentavos Int
+  fecha           DateTime   @default(now())
+  estado          String
+  motivoRechazo   String?
+  orden           Orden      @relation(fields: [ordenId], references: [id], onDelete: Cascade)
+  metodoPago      MetodoPago @relation(fields: [metodoPagoId], references: [id], onDelete: Restrict)
+
+  @@index([ordenId, fecha])
+  @@index([estado, fecha])
 }
