@@ -8,17 +8,19 @@ datasource db {
 }
 
 model Usuario {
-  id            String       @id @default(cuid())
+  id            String             @id @default(cuid())
   nombre        String
-  correo        String       @unique
+  correo        String             @unique
   telefono      String
   passwordHash  String
-  rol           String       @default("CLIENTE")
-  creadoEn      DateTime     @default(now())
-  actualizadoEn DateTime     @updatedAt
+  rol           String             @default("CLIENTE")
+  creadoEn      DateTime           @default(now())
+  actualizadoEn DateTime           @updatedAt
   carrito       Carrito?
   ordenes       Orden[]
   metodosPago   MetodoPago[]
+  resenas       Resena[]
+  ajustes       AjusteInventario[]
 }
 
 model Producto {
@@ -38,6 +40,8 @@ model Producto {
   keys                 KeyDigital[]
   carritoItems         ItemCarrito[]
   detallesOrden        DetalleOrden[]
+  resenas              Resena[]
+  ajustes              AjusteInventario[]
 
   @@index([activo, nombre])
   @@index([precioCentavos])
@@ -87,17 +91,20 @@ model ProductoGenero {
 }
 
 model KeyDigital {
-  id         String   @id @default(cuid())
-  productoId String
-  clave      String   @unique
-  estado     String   @default("DISPONIBLE")
-  creadoEn   DateTime @default(now())
-  producto   Producto @relation(fields: [productoId], references: [id], onDelete: Restrict)
-  ordenId    String?
-  orden      Orden?   @relation(fields: [ordenId], references: [id], onDelete: Restrict)
+  id                 String            @id @default(cuid())
+  productoId         String
+  clave              String            @unique
+  estado             String            @default("DISPONIBLE")
+  creadoEn           DateTime          @default(now())
+  producto           Producto          @relation(fields: [productoId], references: [id], onDelete: Restrict)
+  ordenId            String?
+  orden              Orden?            @relation(fields: [ordenId], references: [id], onDelete: Restrict)
+  ajusteInventarioId String?
+  ajusteInventario   AjusteInventario? @relation(fields: [ajusteInventarioId], references: [id], onDelete: SetNull)
 
   @@index([productoId, estado])
   @@index([ordenId])
+  @@index([ajusteInventarioId])
 }
 
 model Carrito {
@@ -179,4 +186,33 @@ model Pago {
 
   @@index([ordenId, fecha])
   @@index([estado, fecha])
+}
+
+model Resena {
+  id           String   @id @default(cuid())
+  usuarioId    String
+  productoId   String
+  calificacion Int
+  comentario   String
+  fecha        DateTime @default(now())
+  usuario      Usuario  @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  producto     Producto @relation(fields: [productoId], references: [id], onDelete: Cascade)
+
+  @@index([productoId, fecha])
+  @@index([usuarioId, productoId])
+}
+
+model AjusteInventario {
+  id         String       @id @default(cuid())
+  fecha      DateTime     @default(now())
+  variacion  Int
+  motivo     String
+  usuarioId  String
+  productoId String
+  usuario    Usuario      @relation(fields: [usuarioId], references: [id], onDelete: Restrict)
+  producto   Producto     @relation(fields: [productoId], references: [id], onDelete: Restrict)
+  keys       KeyDigital[]
+
+  @@index([productoId, fecha])
+  @@index([usuarioId, fecha])
 }
