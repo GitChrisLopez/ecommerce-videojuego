@@ -50,7 +50,7 @@ export interface TiendaRepository {
     obtenerCarrito(usuarioId: string): Promise<Carrito>;
     guardarCarrito(carrito: Carrito): Promise<Carrito>;
     vaciarCarrito(usuarioId: string): Promise<void>;
-    listarPagos(): Promise<Pago[]>;
+    listarPagos(usuarioId?: string): Promise<Pago[]>;
     usuarioComproProducto(usuarioId: string, productoId: string): Promise<boolean>;
     guardarResena(resena: NuevaResena): Promise<Resena>;
     listarResenas(productoId?: string, usuarioId?: string): Promise<Resena[]>;

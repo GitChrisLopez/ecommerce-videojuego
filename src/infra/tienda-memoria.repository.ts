@@ -302,8 +302,8 @@ export class TiendaMemoriaRepository implements TiendaRepository {
         return { orden: ordenGuardada, pago: pagoGuardado, keysAsignadas: [...keysAsignadas] };
     }
 
-    async listarPagos(): Promise<Pago[]> {
-        return [...this.pagos];
+    async listarPagos(usuarioId?: string): Promise<Pago[]> {
+        return this.pagos.filter((pago) => !usuarioId || this.metodosPago.some((metodo) => metodo.id === pago.metodoPagoId && metodo.usuarioId === usuarioId));
     }
 
     async buscarOrdenPorId(id: string): Promise<Orden | null> {

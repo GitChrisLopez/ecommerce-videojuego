@@ -7,15 +7,18 @@ import { CheckoutService } from '../checkout.service.js';
 import { CartController } from './cart.controller.js';
 import { CartService } from './cart.service.js';
 import { OrdersController } from './orders.controller.js';
+import { PaymentMethodsController, PaymentsController } from './payments.controller.js';
+import { ReviewsController } from './reviews.controller.js';
 
 @Module({
     imports: [AuthModule, PersistenceModule],
-    controllers: [CartController, OrdersController],
+    controllers: [CartController, OrdersController, PaymentMethodsController, PaymentsController, ReviewsController],
     providers: [
         CartService,
         CheckoutService,
         ProcesadorPagoSimulado,
         { provide: PROCESADOR_PAGO, useExisting: ProcesadorPagoSimulado },
     ],
+    exports: [CheckoutService],
 })
 export class OrdersModule {}

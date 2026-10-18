@@ -310,8 +310,11 @@ export class TiendaPrismaRepository implements TiendaRepository {
         if (carrito) await this.prisma.itemCarrito.deleteMany({ where: { carritoId: carrito.id } });
     }
 
-    async listarPagos(): Promise<Pago[]> {
-        return (await this.prisma.pago.findMany({ orderBy: { fecha: 'desc' } })).map((row) => ({ ...row, estado: row.estado as Pago['estado'] }));
+    async listarPagos(usuarioId?: string): Promise<Pago[]> {
+        return (await this.prisma.pago.findMany({
+            where: usuarioId ? { metodoPago: { usuarioId } } : {},
+            orderBy: { fecha: 'desc' },
+        })).map((row) => ({ ...row, estado: row.estado as Pago['estado'] }));
     }
 
     async usuarioComproProducto(usuarioId: string, productoId: string): Promise<boolean> {
