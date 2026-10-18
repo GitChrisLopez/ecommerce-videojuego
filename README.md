@@ -49,6 +49,10 @@ El inventario se cuenta a partir de keys disponibles. El checkout guarda orden, 
 
 El registro público siempre crea clientes. El JWT firmado dura 60 minutos y cada petición protegida consulta el usuario y su rol actual. Las contraseñas se almacenan con bcrypt. El pago solo es simulado y no recibe ni almacena datos de tarjeta.
 
+## Documento PDF
+
+Consulta el [modelo de datos, puntos de entrada REST y permisos por rol](output/pdf/avance-2-modelo-datos-api-roles.pdf). El archivo [.env.example](.env.example) contiene únicamente marcadores de configuración; reemplázalos localmente en .env.
+
 ## Recursos principales
 
 - `POST /auth/register`, `POST /auth/login`
