@@ -12,3 +12,5 @@ export type ResultadoProcesamientoPago =
 export interface ProcesadorPago {
     procesar(solicitud: SolicitudPago): Promise<ResultadoProcesamientoPago>;
 }
+
+export const PROCESADOR_PAGO = Symbol('PROCESADOR_PAGO');

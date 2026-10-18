@@ -3,7 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { PrismaService } from './prisma.service.js';
 import { TiendaMemoriaRepository } from './tienda-memoria.repository.js';
 import { TiendaPrismaRepository } from './tienda-prisma.repository.js';
-import { TIENDA_REPOSITORY } from './tienda-repository.token.js';
+import { TIENDA_REPOSITORY } from '../dominio/tienda.repository.js';
 
 @Module({
     providers: [

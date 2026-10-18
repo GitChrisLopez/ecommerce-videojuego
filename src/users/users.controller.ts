@@ -4,7 +4,7 @@ import { CurrentUser } from '../auth/current-user.decorator.js';
 import type { UsuarioAutenticado } from '../auth/auth.types.js';
 import { Roles } from '../auth/roles.decorator.js';
 import { RolesGuard } from '../auth/roles.guard.js';
-import { TIENDA_REPOSITORY } from '../infra/tienda-repository.token.js';
+import { TIENDA_REPOSITORY } from '../dominio/tienda.repository.js';
 import type { TiendaRepository } from '../dominio/tienda.repository.js';
 
 @Controller('users')

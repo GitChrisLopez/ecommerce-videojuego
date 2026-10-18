@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { AuthGuard } from '../auth/auth.guard.js';
 import { Roles } from '../auth/roles.decorator.js';
 import { RolesGuard } from '../auth/roles.guard.js';
-import { TIENDA_REPOSITORY } from '../infra/tienda-repository.token.js';
+import { TIENDA_REPOSITORY } from '../dominio/tienda.repository.js';
 import type { TiendaRepository } from '../dominio/tienda.repository.js';
 import { NombreDto } from './dto/nombre.dto.js';
 

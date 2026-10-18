@@ -2,7 +2,7 @@ import { ConflictException, Inject, Injectable, UnauthorizedException } from '@n
 import { ConfigService } from '@nestjs/config';
 import { compare, hash } from 'bcryptjs';
 import jwt from 'jsonwebtoken';
-import { TIENDA_REPOSITORY } from '../infra/tienda-repository.token.js';
+import { TIENDA_REPOSITORY } from '../dominio/tienda.repository.js';
 import type { TiendaRepository } from '../dominio/tienda.repository.js';
 import type { Usuario } from '../dominio/entidades.js';
 import type { CredencialEmitida, UsuarioAutenticado } from './auth.types.js';

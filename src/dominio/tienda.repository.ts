@@ -73,3 +73,5 @@ export interface TiendaRepository {
     listarAjustesInventario(productoId?: string): Promise<import('./entidades.js').AjusteInventario[]>;
     obtenerResumenAdmin(desde: Date, hasta: Date): Promise<ResumenAdmin>;
 }
+
+export const TIENDA_REPOSITORY = Symbol('TIENDA_REPOSITORY');

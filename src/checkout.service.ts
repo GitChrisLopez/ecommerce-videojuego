@@ -1,4 +1,7 @@
+import { Inject, Injectable } from '@nestjs/common';
 import type { ProcesadorPago } from './dominio/procesador-pago.js';
+import { TIENDA_REPOSITORY } from './dominio/tienda.repository.js';
+import { PROCESADOR_PAGO } from './dominio/procesador-pago.js';
 import type { NuevaOrden, NuevoPago, TiendaRepository } from './dominio/tienda.repository.js';
 import type { Resena } from './dominio/entidades.js';
 import {
@@ -17,12 +20,13 @@ import {
 import type { CrearOrdenDto } from './dto/crear-orden-dto.js';
 import type { CrearResenaDto } from './dto/crear-resena-dto.js';
 
+@Injectable()
 export class CheckoutService {
     private siguienteNumeroOrden = 1;
 
     constructor(
-        private readonly repo: TiendaRepository,
-        private readonly procesadorPago: ProcesadorPago,
+        @Inject(TIENDA_REPOSITORY) private readonly repo: TiendaRepository,
+        @Inject(PROCESADOR_PAGO) private readonly procesadorPago: ProcesadorPago,
     ) {}
 
     async procesarCompra(dto: CrearOrdenDto) {

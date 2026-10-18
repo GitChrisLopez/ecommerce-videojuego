@@ -1,1 +1,0 @@
-export const TIENDA_REPOSITORY = Symbol('TIENDA_REPOSITORY');

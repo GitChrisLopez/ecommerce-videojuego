@@ -1,7 +1,7 @@
 import { BadRequestException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import type { Producto } from '../dominio/entidades.js';
-import { TIENDA_REPOSITORY } from '../infra/tienda-repository.token.js';
+import { TIENDA_REPOSITORY } from '../dominio/tienda.repository.js';
 import type { TiendaRepository } from '../dominio/tienda.repository.js';
 import type { AjusteInventarioDto } from './dto/ajuste-inventario.dto.js';
 import type { CatalogoQueryDto } from './dto/catalogo-query.dto.js';
