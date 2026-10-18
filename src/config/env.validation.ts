@@ -1,6 +1,7 @@
 export interface AppEnvironment extends Record<string, unknown> {
     PORT: number;
     DATABASE_URL: string;
+    PERSISTENCE_ADAPTER: 'memory' | 'prisma';
     JWT_SECRET: string;
     JWT_EXPIRES_IN: string;
     FRONTEND_ORIGIN: string;
@@ -29,6 +30,10 @@ export function validateEnvironment(values: Record<string, unknown>): AppEnviron
     const databaseUrl = requiredText(values, 'DATABASE_URL');
     if (!databaseUrl.startsWith('file:')) {
         throw new Error('DATABASE_URL debe apuntar a un archivo SQLite con el prefijo file:.');
+    }
+    const persistenceAdapter = String(values.PERSISTENCE_ADAPTER ?? 'prisma').toLowerCase();
+    if (persistenceAdapter !== 'memory' && persistenceAdapter !== 'prisma') {
+        throw new Error('PERSISTENCE_ADAPTER debe ser memory o prisma.');
     }
 
     const jwtSecret = requiredText(values, 'JWT_SECRET');
@@ -64,6 +69,7 @@ export function validateEnvironment(values: Record<string, unknown>): AppEnviron
         ...values,
         PORT: port,
         DATABASE_URL: databaseUrl,
+        PERSISTENCE_ADAPTER: persistenceAdapter,
         JWT_SECRET: jwtSecret,
         JWT_EXPIRES_IN: requiredText(values, 'JWT_EXPIRES_IN'),
         FRONTEND_ORIGIN: parsedOrigin.origin,
