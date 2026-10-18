@@ -1,15 +1,20 @@
 {
   "devDependencies": {
+    "@nestjs/cli": "^12.0.8",
     "@types/node": "^26.6.2",
-    "typescript": "^7.0.2"
+    "typescript": "^6.0.3"
   },
   "name": "ecommerce-videojuego",
   "version": "1.0.0",
   "description": "",
   "main": "index.js",
   "scripts": {
+    "build": "nest build",
+    "start": "node dist/main.js",
+    "start:dev": "nest start --watch",
+    "start:prod": "node dist/main.js",
     "escenarios": "tsc -p src/escenarios/tsconfig.json && node dist/escenarios/index.js",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "npm run escenarios && npm run build"
   },
   "repository": {
     "type": "git",
@@ -22,5 +27,12 @@
   "bugs": {
     "url": "https://github.com/GitChrisLopez/ecommerce-videojuego/issues"
   },
-  "homepage": "https://github.com/GitChrisLopez/ecommerce-videojuego#readme"
+  "homepage": "https://github.com/GitChrisLopez/ecommerce-videojuego#readme",
+  "dependencies": {
+    "@nestjs/common": "^12.1.3",
+    "@nestjs/core": "^12.1.3",
+    "@nestjs/platform-express": "^12.1.3",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2"
+  }
 }
