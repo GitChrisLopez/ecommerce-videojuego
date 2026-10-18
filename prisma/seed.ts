@@ -79,7 +79,7 @@ async function main(): Promise<void> {
     await Promise.all(keys.map(({ productoId, clave }) => prisma.keyDigital.upsert({
         where: { clave },
         create: { productoId, clave, estado: 'DISPONIBLE' },
-        update: { productoId, estado: 'DISPONIBLE', ordenId: null },
+        update: {},
     })));
 
     const metodoExistente = await prisma.metodoPago.findFirst({ where: { usuarioId: cliente.id, nombre: 'Pago simulado' } });

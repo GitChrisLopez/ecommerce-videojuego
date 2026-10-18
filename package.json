@@ -16,12 +16,14 @@
     "start": "node dist/main.js",
     "start:dev": "nest start --watch",
     "start:prod": "node dist/main.js",
-    "prisma:generate": "prisma generate",
-    "prisma:migrate:dev": "prisma migrate dev",
-    "prisma:migrate:deploy": "prisma migrate deploy",
-    "prisma:seed": "prisma db seed",
+    "prisma:generate": "node scripts/prisma.mjs generate",
+    "prisma:migrate:dev": "node scripts/prisma.mjs migrate dev",
+    "prisma:migrate:deploy": "node scripts/prisma.mjs migrate deploy",
+    "prisma:migrate:status": "node scripts/prisma.mjs migrate status",
+    "prisma:seed": "node scripts/prisma.mjs db seed",
     "escenarios": "tsc -p src/escenarios/tsconfig.json && node dist/escenarios/index.js",
-    "test": "npm run escenarios && npm run build"
+    "test": "npm run escenarios && npm run build && node tests/api.integration.mjs",
+    "test:api": "npm run build && node tests/api.integration.mjs"
   },
   "repository": {
     "type": "git",

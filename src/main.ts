@@ -1,4 +1,5 @@
 import 'reflect-metadata';
+import 'dotenv/config';
 import { HttpAdapterHost, NestFactory } from '@nestjs/core';
 import { ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -6,11 +7,16 @@ import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from './app.module.js';
 import { AllExceptionsFilter } from './http/all-exceptions.filter.js';
 import { ResponseInterceptor } from './http/response.interceptor.js';
-import { RequestLoggingInterceptor } from './http/request-logging.interceptor.js';
+import { prepararArchivoSqlite } from './config/sqlite-database.js';
+import { requestLogger } from './http/request-logger.middleware.js';
 
 async function bootstrap(): Promise<void> {
+    if (process.env.DATABASE_URL?.startsWith('file:')) {
+        process.env.DATABASE_URL = prepararArchivoSqlite(process.env.DATABASE_URL);
+    }
     const app = await NestFactory.create(AppModule);
     const config = app.get(ConfigService);
+    app.use(requestLogger);
     app.enableCors({
         origin: config.getOrThrow<string>('FRONTEND_ORIGIN'),
         methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
@@ -23,7 +29,6 @@ async function bootstrap(): Promise<void> {
         forbidUnknownValues: true,
     }));
     app.useGlobalInterceptors(new ResponseInterceptor());
-    app.useGlobalInterceptors(new RequestLoggingInterceptor());
     app.useGlobalFilters(new AllExceptionsFilter(app.get(HttpAdapterHost)));
     const documento = SwaggerModule.createDocument(app, new DocumentBuilder()
         .setTitle('API Tienda Digital de Videojuegos')

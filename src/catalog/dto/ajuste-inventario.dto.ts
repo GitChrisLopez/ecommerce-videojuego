@@ -1,11 +1,13 @@
-import { ArrayMaxSize, IsArray, IsIn, IsInt, IsOptional, IsString, MaxLength, Min } from 'class-validator';
+import { ArrayMaxSize, IsArray, IsIn, IsInt, IsOptional, IsString, Max, MaxLength, Min, MinLength } from 'class-validator';
 
 export class AjusteInventarioDto {
     @IsString()
+    @MinLength(1)
     productoId!: string;
 
     @IsInt()
     @Min(-1000)
+    @Max(1000)
     variacion!: number;
 
     @IsIn(['STOCK', 'MERMA', 'CORRECCION'])

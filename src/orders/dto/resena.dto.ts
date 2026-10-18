@@ -2,6 +2,7 @@ import { IsInt, IsString, Max, MaxLength, Min, MinLength } from 'class-validator
 
 export class CrearResenaHttpDto {
     @IsString()
+    @MinLength(1)
     productoId!: string;
 
     @IsInt()
@@ -17,5 +18,6 @@ export class CrearResenaHttpDto {
 
 export class BuscarResenasQueryDto {
     @IsString()
+    @MinLength(1)
     productoId!: string;
 }

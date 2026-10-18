@@ -23,15 +23,17 @@ export class AuthGuard implements CanActivate {
         const coincidencia = encabezado?.match(/^Bearer\s+(.+)$/i);
         if (!coincidencia) throw new UnauthorizedException('Se requiere una credencial Bearer válida.');
 
+        let usuarioId: string;
         try {
             const payload = jwt.verify(coincidencia[1]!, this.config.getOrThrow<string>('JWT_SECRET'), { algorithms: ['HS256'] });
             if (typeof payload === 'string' || typeof payload.sub !== 'string') throw new Error('Token sin identificador de usuario.');
-            const usuario = await this.repo.buscarUsuarioPorId(payload.sub);
-            if (!usuario) throw new Error('La cuenta de la credencial ya no existe.');
-            solicitud.user = { id: usuario.id, correo: usuario.correo, nombre: usuario.nombre, rol: usuario.rol };
-            return true;
+            usuarioId = payload.sub;
         } catch {
             throw new UnauthorizedException('La credencial no es válida o expiró.');
         }
+        const usuario = await this.repo.buscarUsuarioPorId(usuarioId);
+        if (!usuario) throw new UnauthorizedException('La cuenta de la credencial ya no existe.');
+        solicitud.user = { id: usuario.id, correo: usuario.correo, nombre: usuario.nombre, rol: usuario.rol };
+        return true;
     }
 }
