@@ -25,7 +25,7 @@ export interface Producto {
     clasificacionEdad: ClasificacionEdad;
 }
 
-export type EstadoKeyDigital = 'DISPONIBLE' | 'VENDIDA';
+export type EstadoKeyDigital = 'DISPONIBLE' | 'VENDIDA' | 'RETIRADA';
 
 export interface KeyDigital {
     id: string;
@@ -33,6 +33,7 @@ export interface KeyDigital {
     clave: string;
     estado: EstadoKeyDigital;
     ordenId: string | null;
+    ajusteInventarioId?: string | null;
 }
 
 export type Rol = 'ADMINISTRADOR' | 'CLIENTE';
@@ -130,4 +131,53 @@ export interface ResultadoCheckout {
     orden: Orden;
     pago: Pago;
     keysAsignadas: KeyDigital[];
+}
+
+export interface ProductoCatalogo extends Producto {
+    categoriaIds: string[];
+    generoIds: string[];
+    keysDisponibles: number;
+}
+
+export interface FiltrosCatalogo {
+    texto?: string;
+    categoriaId?: string;
+    generoId?: string;
+    precioMinimoCentavos?: number;
+    precioMaximoCentavos?: number;
+    ordenarPor?: 'NOMBRE_ASC' | 'PRECIO_ASC' | 'PRECIO_DESC';
+    pagina?: number;
+    limite?: number;
+    incluirInactivos?: boolean;
+}
+
+export interface FiltrosOrden {
+    usuarioId?: string;
+    estado?: EstadoOrden;
+    desde?: Date;
+    hasta?: Date;
+    correoCliente?: string;
+}
+
+export interface ListadoPaginado<T> {
+    elementos: T[];
+    total: number;
+    pagina: number;
+    limite: number;
+}
+
+export interface ResumenAdmin {
+    ordenesPeriodo: number;
+    ventasCentavos: number;
+    productosStockBajo: number;
+    productosMasVendidos: Array<{ productoId: string; nombre: string; unidades: number }>;
+}
+
+export interface NuevoAjusteInventario extends Omit<AjusteInventario, 'id'> {
+    clavesNuevas?: string[];
+}
+
+export interface ResultadoAjusteInventario {
+    ajuste: AjusteInventario;
+    keys: KeyDigital[];
 }

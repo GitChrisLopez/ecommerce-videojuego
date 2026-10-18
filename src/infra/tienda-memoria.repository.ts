@@ -1,18 +1,26 @@
 import type {
     Categoria,
+    Carrito,
+    FiltrosCatalogo,
+    FiltrosOrden,
     Genero,
+    ListadoPaginado,
     KeyDigital,
     MetodoPago,
+    NuevoAjusteInventario,
     Orden,
     Pago,
     Producto,
+    ProductoCatalogo,
     ProductoCategoria,
     ProductoGenero,
     Resena,
+    ResumenAdmin,
+    ResultadoAjusteInventario,
     ResultadoCheckout,
     Usuario,
 } from '../dominio/entidades.js';
-import type { NuevaOrden, NuevoPago, TiendaRepository } from '../dominio/tienda.repository.js';
+import type { NuevaOrden, NuevoPago, NuevaResena, NuevoUsuario, TiendaRepository } from '../dominio/tienda.repository.js';
 import { StockInsuficienteError } from '../dominio/errores.js';
 
 const crearKeysDisponibles = (productoId: string, prefijo: string, cantidad: number): KeyDigital[] =>
@@ -115,20 +123,75 @@ export class TiendaMemoriaRepository implements TiendaRepository {
     private ordenes: Orden[] = [];
     private pagos: Pago[] = [];
     private resenas: Resena[] = [];
+    private ajustes: import('../dominio/entidades.js').AjusteInventario[] = [];
+    private carritos = new Map<string, Carrito>();
     private siguienteOrdenId = 1;
     private siguientePagoId = 1;
     private siguienteResenaId = 1;
+    private siguienteAjusteId = 1;
+
+    async crearUsuario(usuario: NuevoUsuario): Promise<Usuario> {
+        if (this.usuarios.some((actual) => actual.correo.toLowerCase() === usuario.correo.toLowerCase())) {
+            throw new Error('Ya existe un usuario con ese correo.');
+        }
+        const nuevo = { ...usuario, id: `usr-${this.usuarios.length + 1}` };
+        this.usuarios.push(nuevo);
+        return nuevo;
+    }
+
+    async buscarUsuarioPorCorreo(correo: string): Promise<Usuario | null> {
+        return this.usuarios.find((usuario) => usuario.correo.toLowerCase() === correo.toLowerCase()) ?? null;
+    }
 
     async buscarUsuarioPorId(id: string): Promise<Usuario | null> {
         return this.usuarios.find((usuario) => usuario.id === id) ?? null;
+    }
+
+    async listarUsuarios(): Promise<Usuario[]> {
+        return [...this.usuarios];
     }
 
     async buscarProductoPorId(id: string): Promise<Producto | null> {
         return this.productos.find((producto) => producto.id === id) ?? null;
     }
 
+    async listarCatalogo(filtros: FiltrosCatalogo): Promise<ListadoPaginado<ProductoCatalogo>> {
+        const texto = filtros.texto?.toLocaleLowerCase();
+        const filtrados = this.productos
+            .filter((producto) => filtros.incluirInactivos || producto.activo)
+            .filter((producto) => !texto || `${producto.nombre} ${producto.descripcion}`.toLocaleLowerCase().includes(texto))
+            .filter((producto) => filtros.precioMinimoCentavos === undefined || producto.precioCentavos >= filtros.precioMinimoCentavos)
+            .filter((producto) => filtros.precioMaximoCentavos === undefined || producto.precioCentavos <= filtros.precioMaximoCentavos)
+            .filter((producto) => !filtros.categoriaId || this.productoCategorias.some((relacion) => relacion.productoId === producto.id && relacion.categoriaId === filtros.categoriaId))
+            .filter((producto) => !filtros.generoId || this.productoGeneros.some((relacion) => relacion.productoId === producto.id && relacion.generoId === filtros.generoId));
+        if (filtros.ordenarPor === 'NOMBRE_ASC') filtrados.sort((a, b) => a.nombre.localeCompare(b.nombre));
+        if (filtros.ordenarPor === 'PRECIO_ASC') filtrados.sort((a, b) => a.precioCentavos - b.precioCentavos);
+        if (filtros.ordenarPor === 'PRECIO_DESC') filtrados.sort((a, b) => b.precioCentavos - a.precioCentavos);
+        const pagina = Math.max(1, filtros.pagina ?? 1);
+        const limite = Math.max(1, filtros.limite ?? 20);
+        const elementos = filtrados.slice((pagina - 1) * limite, pagina * limite).map((producto) => this.productoCatalogo(producto));
+        return { elementos, total: filtrados.length, pagina, limite };
+    }
+
+    async listarProductos(): Promise<ProductoCatalogo[]> {
+        return this.productos.map((producto) => this.productoCatalogo(producto));
+    }
+
+    private productoCatalogo(producto: Producto): ProductoCatalogo {
+        return {
+            ...producto,
+            categoriaIds: this.productoCategorias.filter((relacion) => relacion.productoId === producto.id).map((relacion) => relacion.categoriaId),
+            generoIds: this.productoGeneros.filter((relacion) => relacion.productoId === producto.id).map((relacion) => relacion.generoId),
+            keysDisponibles: this.keys.filter((key) => key.productoId === producto.id && key.estado === 'DISPONIBLE').length,
+        };
+    }
+
     async buscarMetodoPagoPorId(id: string): Promise<MetodoPago | null> {
         return this.metodosPago.find((metodo) => metodo.id === id) ?? null;
+    }
+
+    async listarMetodosPago(usuarioId?: string): Promise<MetodoPago[]> {
+        return this.metodosPago.filter((metodo) => !usuarioId || metodo.usuarioId === usuarioId);
     }
 
     async actualizarProducto(producto: Producto): Promise<Producto> {
@@ -179,6 +242,13 @@ export class TiendaMemoriaRepository implements TiendaRepository {
             throw new Error(`Ya existe el método de pago ${metodoPago.id}.`);
         }
         this.metodosPago.push(metodoPago);
+        return metodoPago;
+    }
+
+    async actualizarMetodoPago(metodoPago: MetodoPago): Promise<MetodoPago> {
+        const indice = this.metodosPago.findIndex((actual) => actual.id === metodoPago.id);
+        if (indice < 0) throw new Error(`No existe el método de pago ${metodoPago.id}.`);
+        this.metodosPago[indice] = metodoPago;
         return metodoPago;
     }
 
@@ -235,8 +305,31 @@ export class TiendaMemoriaRepository implements TiendaRepository {
         return [...this.pagos];
     }
 
-    async listarOrdenes(): Promise<Orden[]> {
-        return [...this.ordenes];
+    async buscarOrdenPorId(id: string): Promise<Orden | null> {
+        return this.ordenes.find((orden) => orden.id === id) ?? null;
+    }
+
+    async listarOrdenes(filtros: FiltrosOrden = {}): Promise<Orden[]> {
+        return this.ordenes.filter((orden) =>
+            (!filtros.usuarioId || orden.usuarioId === filtros.usuarioId)
+            && (!filtros.estado || orden.estado === filtros.estado)
+            && (!filtros.desde || orden.fecha >= filtros.desde)
+            && (!filtros.hasta || orden.fecha <= filtros.hasta)
+            && (!filtros.correoCliente || orden.compradorCorreo.toLowerCase().includes(filtros.correoCliente.toLowerCase())),
+        );
+    }
+
+    async obtenerCarrito(usuarioId: string): Promise<Carrito> {
+        return this.carritos.get(usuarioId) ?? { id: `car-${usuarioId}`, usuarioId, items: [] };
+    }
+
+    async guardarCarrito(carrito: Carrito): Promise<Carrito> {
+        this.carritos.set(carrito.usuarioId, carrito);
+        return carrito;
+    }
+
+    async vaciarCarrito(usuarioId: string): Promise<void> {
+        this.carritos.set(usuarioId, { id: `car-${usuarioId}`, usuarioId, items: [] });
     }
 
     async usuarioComproProducto(usuarioId: string, productoId: string): Promise<boolean> {
@@ -248,14 +341,14 @@ export class TiendaMemoriaRepository implements TiendaRepository {
         );
     }
 
-    async guardarResena(resena: Omit<Resena, 'id'>): Promise<Resena> {
+    async guardarResena(resena: NuevaResena): Promise<Resena> {
         const nueva: Resena = { ...resena, id: `resena-${this.siguienteResenaId++}` };
         this.resenas.push(nueva);
         return nueva;
     }
 
-    async listarResenas(): Promise<Resena[]> {
-        return [...this.resenas];
+    async listarResenas(productoId?: string, usuarioId?: string): Promise<Resena[]> {
+        return this.resenas.filter((resena) => (!productoId || resena.productoId === productoId) && (!usuarioId || resena.usuarioId === usuarioId));
     }
 
     async guardarCategoria(categoria: Categoria): Promise<Categoria> {
@@ -263,9 +356,25 @@ export class TiendaMemoriaRepository implements TiendaRepository {
         return categoria;
     }
 
+    async buscarCategoriaPorId(id: string): Promise<Categoria | null> {
+        return this.categorias.find((categoria) => categoria.id === id) ?? null;
+    }
+
+    async listarCategorias(): Promise<Categoria[]> {
+        return [...this.categorias];
+    }
+
     async guardarGenero(genero: Genero): Promise<Genero> {
         this.generos.push(genero);
         return genero;
+    }
+
+    async buscarGeneroPorId(id: string): Promise<Genero | null> {
+        return this.generos.find((genero) => genero.id === id) ?? null;
+    }
+
+    async listarGeneros(): Promise<Genero[]> {
+        return [...this.generos];
     }
 
     async guardarRelacionesCatalogo(
@@ -290,5 +399,51 @@ export class TiendaMemoriaRepository implements TiendaRepository {
         this.productoCategorias.push(...categorias);
         this.productoGeneros.push(...generos);
         return { categorias, generos };
+    }
+
+    async ajustarInventario(ajuste: NuevoAjusteInventario): Promise<ResultadoAjusteInventario> {
+        if (!(await this.buscarProductoPorId(ajuste.productoId))) throw new Error(`No existe el producto ${ajuste.productoId}.`);
+        const clavesNuevas = ajuste.clavesNuevas ?? [];
+        if (ajuste.variacion > 0 && clavesNuevas.length !== ajuste.variacion) throw new Error('Debe proporcionar una key por cada unidad agregada.');
+        const disponibles = this.keys.filter((key) => key.productoId === ajuste.productoId && key.estado === 'DISPONIBLE');
+        if (ajuste.variacion < 0 && disponibles.length < Math.abs(ajuste.variacion)) throw new StockInsuficienteError(ajuste.productoId, disponibles.length);
+        if (clavesNuevas.some((clave) => this.keys.some((key) => key.clave === clave))) throw new Error('Una key digital ya existe.');
+        const guardado = { ...ajuste, id: `ajuste-${this.siguienteAjusteId++}` };
+        const keys: KeyDigital[] = [];
+        if (ajuste.variacion > 0) {
+            for (const clave of clavesNuevas) {
+                const key: KeyDigital = { id: `key-ajuste-${guardado.id}-${keys.length + 1}`, productoId: ajuste.productoId, clave, estado: 'DISPONIBLE', ordenId: null, ajusteInventarioId: guardado.id };
+                this.keys.push(key);
+                keys.push(key);
+            }
+        } else if (ajuste.variacion < 0) {
+            for (const key of disponibles.slice(0, Math.abs(ajuste.variacion))) {
+                key.estado = 'RETIRADA';
+                key.ajusteInventarioId = guardado.id;
+                keys.push(key);
+            }
+        }
+        this.ajustes.push(guardado);
+        return { ajuste: guardado, keys };
+    }
+
+    async listarAjustesInventario(productoId?: string): Promise<import('../dominio/entidades.js').AjusteInventario[]> {
+        return this.ajustes.filter((ajuste) => !productoId || ajuste.productoId === productoId);
+    }
+
+    async obtenerResumenAdmin(desde: Date, hasta: Date): Promise<ResumenAdmin> {
+        const ordenes = this.ordenes.filter((orden) => orden.fecha >= desde && orden.fecha <= hasta && orden.estado === 'COMPLETADA');
+        const ventas = new Map<string, { nombre: string; unidades: number }>();
+        for (const orden of ordenes) for (const detalle of orden.detalles) {
+            const actual = ventas.get(detalle.productoId) ?? { nombre: detalle.nombreProducto, unidades: 0 };
+            actual.unidades += detalle.cantidad;
+            ventas.set(detalle.productoId, actual);
+        }
+        return {
+            ordenesPeriodo: ordenes.length,
+            ventasCentavos: ordenes.reduce((total, orden) => total + orden.totalCentavos, 0),
+            productosStockBajo: this.productos.filter((producto) => this.keys.filter((key) => key.productoId === producto.id && key.estado === 'DISPONIBLE').length <= producto.umbralStockBajo).length,
+            productosMasVendidos: [...ventas.entries()].map(([productoId, venta]) => ({ productoId, ...venta })).sort((a, b) => b.unidades - a.unidades).slice(0, 5),
+        };
     }
 }
