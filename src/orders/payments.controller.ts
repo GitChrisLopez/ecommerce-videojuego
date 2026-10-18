@@ -6,9 +6,12 @@ import type { UsuarioAutenticado } from '../auth/auth.types.js';
 import { TIENDA_REPOSITORY } from '../dominio/tienda.repository.js';
 import type { TiendaRepository } from '../dominio/tienda.repository.js';
 import { ActualizarMetodoPagoDto, CrearMetodoPagoDto } from './dto/metodo-pago.dto.js';
+import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 
 @Controller('payment-methods')
 @UseGuards(AuthGuard)
+@ApiTags('Métodos de pago')
+@ApiBearerAuth()
 export class PaymentMethodsController {
     constructor(@Inject(TIENDA_REPOSITORY) private readonly repo: TiendaRepository) {}
 
@@ -43,6 +46,8 @@ export class PaymentMethodsController {
 
 @Controller('payments')
 @UseGuards(AuthGuard)
+@ApiTags('Pagos')
+@ApiBearerAuth()
 export class PaymentsController {
     constructor(@Inject(TIENDA_REPOSITORY) private readonly repo: TiendaRepository) {}
 

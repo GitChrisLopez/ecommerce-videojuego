@@ -6,9 +6,12 @@ import { Roles } from '../auth/roles.decorator.js';
 import { RolesGuard } from '../auth/roles.guard.js';
 import { TIENDA_REPOSITORY } from '../dominio/tienda.repository.js';
 import type { TiendaRepository } from '../dominio/tienda.repository.js';
+import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 
 @Controller('users')
 @UseGuards(AuthGuard)
+@ApiTags('Usuarios')
+@ApiBearerAuth()
 export class UsersController {
     constructor(@Inject(TIENDA_REPOSITORY) private readonly repo: TiendaRepository) {}
 

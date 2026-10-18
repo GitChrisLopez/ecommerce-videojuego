@@ -10,8 +10,10 @@ import { CatalogService } from './catalog.service.js';
 import { AjusteInventarioDto } from './dto/ajuste-inventario.dto.js';
 import { CatalogoQueryDto } from './dto/catalogo-query.dto.js';
 import { ActualizarProductoDto, CrearProductoDto } from './dto/producto.dto.js';
+import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 
 @Controller('products')
+@ApiTags('Productos')
 export class ProductsController {
     constructor(
         private readonly catalog: CatalogService,
@@ -26,6 +28,7 @@ export class ProductsController {
     @Get('admin')
     @UseGuards(AuthGuard, RolesGuard)
     @Roles('ADMINISTRADOR')
+    @ApiBearerAuth()
     listarAdministrativo() {
         return this.catalog.catalogoAdministrativo();
     }
@@ -38,6 +41,7 @@ export class ProductsController {
     @Post()
     @UseGuards(AuthGuard, RolesGuard)
     @Roles('ADMINISTRADOR')
+    @ApiBearerAuth()
     crear(@Body() dto: CrearProductoDto) {
         return this.catalog.crearProducto(dto);
     }
@@ -53,6 +57,8 @@ export class ProductsController {
 @Controller('inventory')
 @UseGuards(AuthGuard, RolesGuard)
 @Roles('ADMINISTRADOR')
+@ApiTags('Inventario')
+@ApiBearerAuth()
 export class InventoryController {
     constructor(private readonly catalog: CatalogService) {}
 

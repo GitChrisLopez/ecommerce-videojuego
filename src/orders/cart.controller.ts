@@ -4,9 +4,12 @@ import { CurrentUser } from '../auth/current-user.decorator.js';
 import type { UsuarioAutenticado } from '../auth/auth.types.js';
 import { CartService } from './cart.service.js';
 import { CarritoItemDto } from './dto/carrito-item.dto.js';
+import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 
 @Controller('cart')
 @UseGuards(AuthGuard)
+@ApiTags('Carrito')
+@ApiBearerAuth()
 export class CartController {
     constructor(private readonly cart: CartService) {}
 

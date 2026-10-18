@@ -6,8 +6,10 @@ import { CheckoutService } from '../checkout.service.js';
 import { TIENDA_REPOSITORY } from '../dominio/tienda.repository.js';
 import type { TiendaRepository } from '../dominio/tienda.repository.js';
 import { BuscarResenasQueryDto, CrearResenaHttpDto } from './dto/resena.dto.js';
+import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 
 @Controller('reviews')
+@ApiTags('Reseñas')
 export class ReviewsController {
     constructor(
         private readonly checkout: CheckoutService,
@@ -21,6 +23,7 @@ export class ReviewsController {
 
     @Post()
     @UseGuards(AuthGuard)
+    @ApiBearerAuth()
     crear(@CurrentUser() usuario: UsuarioAutenticado, @Body() dto: CrearResenaHttpDto) {
         return this.checkout.crearResena({
             usuarioId: usuario.id,

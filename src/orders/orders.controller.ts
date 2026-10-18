@@ -8,9 +8,12 @@ import type { TiendaRepository } from '../dominio/tienda.repository.js';
 import { CartService } from './cart.service.js';
 import { CheckoutDto } from './dto/checkout.dto.js';
 import { OrdenQueryDto } from './dto/orden-query.dto.js';
+import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 
 @Controller('orders')
 @UseGuards(AuthGuard)
+@ApiTags('Órdenes')
+@ApiBearerAuth()
 export class OrdersController {
     constructor(
         private readonly checkoutService: CheckoutService,
