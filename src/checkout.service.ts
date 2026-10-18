@@ -1,26 +1,35 @@
-import { TiendaRepository, nuevaOrden } from './dominio/tienda.repository.js';
-import { CrearOrdenDto } from './dto/crear-orden-dto.js';
-import { DetalleOrden, Producto, BibliotecaItem } from './dominio/entidades.js';
-import { 
-    CarritoVacioError, 
-    ProductoInactivoError, 
-    ProductoNoEncontradoError, 
-    StockInsuficienteError, 
+import type { ProcesadorPago } from './dominio/procesador-pago.js';
+import type { NuevaOrden, NuevoPago, TiendaRepository } from './dominio/tienda.repository.js';
+import type { Resena } from './dominio/entidades.js';
+import {
+    CalificacionInvalidaError,
+    CantidadInvalidaError,
+    CarritoVacioError,
+    CompraRequeridaParaResenarError,
+    MetodoPagoNoDisponibleError,
+    PagoRechazadoError,
+    ProductoInactivoError,
+    ProductoNoEncontradoError,
+    StockInsuficienteError,
+    UsuarioNoAutorizadoError,
     UsuarioNoEncontradoError,
-    UsuarioNoAutorizadoError
 } from './dominio/errores.js';
+import type { CrearOrdenDto } from './dto/crear-orden-dto.js';
+import type { CrearResenaDto } from './dto/crear-resena-dto.js';
 
 export class CheckoutService {
-    // El servicio recibe la interfaz que es el contrato
-    constructor(private readonly repo: TiendaRepository) {}
+    private siguienteNumeroOrden = 1;
+
+    constructor(
+        private readonly repo: TiendaRepository,
+        private readonly procesadorPago: ProcesadorPago,
+    ) {}
 
     async procesarCompra(dto: CrearOrdenDto) {
-        //se valida que el carrito no este vacio
         if (!dto.items || dto.items.length === 0) {
             throw new CarritoVacioError();
         }
 
-        // se valida que sea un cliente el que tiene el carrito y va a comprar
         const usuario = await this.repo.buscarUsuarioPorId(dto.usuarioId);
         if (!usuario) {
             throw new UsuarioNoEncontradoError(dto.usuarioId);
@@ -29,78 +38,99 @@ export class CheckoutService {
             throw new UsuarioNoAutorizadoError(usuario.id);
         }
 
-        let totalCentavos = 0;
-        const detalles: DetalleOrden[] = [];
-        const productosAActualizar: Producto[] = [];
-        const keysAGenerar: BibliotecaItem[] = [];
+        const metodoPago = await this.repo.buscarMetodoPagoPorId(dto.metodoPagoId);
+        if (!metodoPago || !metodoPago.activo || metodoPago.usuarioId !== usuario.id) {
+            throw new MetodoPagoNoDisponibleError(dto.metodoPagoId);
+        }
 
-        // se procesa lo que se va a comprar
+        const cantidades = new Map<string, number>();
         for (const item of dto.items) {
-            const producto = await this.repo.buscarProductoPorId(item.productoId);
-            if (!producto) {
-                throw new ProductoNoEncontradoError(item.productoId);
+            if (!Number.isInteger(item.cantidad) || item.cantidad <= 0) {
+                throw new CantidadInvalidaError(item.cantidad);
             }
+            cantidades.set(item.productoId, (cantidades.get(item.productoId) ?? 0) + item.cantidad);
+        }
 
-            // debe estar activo
+        let totalCentavos = 0;
+        const detalles: NuevaOrden['detalles'] = [];
+
+        for (const [productoId, cantidad] of cantidades) {
+            const producto = await this.repo.buscarProductoPorId(productoId);
+            if (!producto) {
+                throw new ProductoNoEncontradoError(productoId);
+            }
             if (!producto.activo) {
                 throw new ProductoInactivoError(producto.id);
             }
 
-            // debe haber stock
-            if (producto.stock < item.cantidad) {
-                throw new StockInsuficienteError(producto.id, producto.stock);
+            const keysDisponibles = await this.repo.contarKeysDisponibles(producto.id);
+            if (keysDisponibles < cantidad) {
+                throw new StockInsuficienteError(producto.id, keysDisponibles);
             }
 
-            // se da el precio en centavos
-            const subtotal = producto.precioCentavos * item.cantidad;
-            totalCentavos += subtotal;
-            
+            const subtotalCentavos = producto.precioCentavos * cantidad;
+            totalCentavos += subtotalCentavos;
             detalles.push({
                 productoId: producto.id,
                 nombreProducto: producto.nombre,
                 precioUnitarioCentavos: producto.precioCentavos,
-                cantidad: item.cantidad,
-                subtotalCentavos: subtotal,
+                cantidad,
+                subtotalCentavos,
             });
-
-            // se reduce el stock en base a la cantidad de copias del juego q se compro
-            producto.stock -= item.cantidad;
-            productosAActualizar.push(producto);
-
-            // se genera la key para el usuario
-            for (let i = 0; i < item.cantidad; i++) {
-                keysAGenerar.push({
-                    usuarioId: usuario.id,
-                    productoId: producto.id,
-                    keyAsignada: `KEY-${Math.random().toString(36).substring(2, 10).toUpperCase()}`
-                });
-            }
         }
 
-        for (const p of productosAActualizar) {
-            await this.repo.actualizarProducto(p);
-        }
-        
-        for (const k of keysAGenerar) {
-            await this.repo.guardarItemBiblioteca(k);
-        }
-
-        // generar la orden con los datos calculados
-        const nuevaOrden: nuevaOrden = {
-            numero: `ORD-${Date.now()}`,
-            fecha: new Date(),
-            estado: 'PROCESANDO', 
+        const respuestaPago = await this.procesadorPago.procesar({
+            metodoPago,
+            importeCentavos: totalCentavos,
+        });
+        const fecha = new Date();
+        const pago: NuevoPago = {
+            metodoPagoId: metodoPago.id,
+            importeCentavos: totalCentavos,
+            fecha,
+            estado: respuestaPago.estado,
+            motivoRechazo: respuestaPago.estado === 'RECHAZADO' ? respuestaPago.motivo : null,
+        };
+        const orden: NuevaOrden = {
+            numero: `ORD-${Date.now()}-${this.siguienteNumeroOrden++}`,
+            fecha,
+            estado: respuestaPago.estado === 'APROBADO' ? 'COMPLETADA' : 'CANCELADA',
             compradorNombre: usuario.nombre,
             compradorCorreo: usuario.correo,
-            direccionEnvio: dto.direccionEnvio,
-            contactoEnvio: dto.contactoEnvio,
-            destinatario: dto.destinatario,
-            totalCentavos: totalCentavos,
-            detalles: detalles,
-            usuarioId: usuario.id
+            totalCentavos,
+            detalles,
+            usuarioId: usuario.id,
         };
 
-        const ordenGuardada = await this.repo.guardarOrden(nuevaOrden);
-        return ordenGuardada;
+        const resultado = await this.repo.guardarResultadoCheckout(orden, pago);
+        if (resultado.pago.estado === 'RECHAZADO') {
+            throw new PagoRechazadoError(resultado.pago.motivoRechazo ?? 'Motivo no especificado');
+        }
+        return resultado;
+    }
+
+    async crearResena(dto: CrearResenaDto): Promise<Resena> {
+        const usuario = await this.repo.buscarUsuarioPorId(dto.usuarioId);
+        if (!usuario) {
+            throw new UsuarioNoEncontradoError(dto.usuarioId);
+        }
+        const producto = await this.repo.buscarProductoPorId(dto.productoId);
+        if (!producto) {
+            throw new ProductoNoEncontradoError(dto.productoId);
+        }
+        if (!Number.isInteger(dto.calificacion) || dto.calificacion < 1 || dto.calificacion > 5) {
+            throw new CalificacionInvalidaError(dto.calificacion);
+        }
+        if (!(await this.repo.usuarioComproProducto(usuario.id, producto.id))) {
+            throw new CompraRequeridaParaResenarError(usuario.id, producto.id);
+        }
+
+        return this.repo.guardarResena({
+            usuarioId: usuario.id,
+            productoId: producto.id,
+            calificacion: dto.calificacion,
+            comentario: dto.comentario,
+            fecha: new Date(),
+        });
     }
 }

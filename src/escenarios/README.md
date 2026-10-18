@@ -1,4 +1,4 @@
-# Escenarios del checkout
+# Escenarios del dominio digital
 
 Desde la raíz del proyecto:
 
@@ -7,12 +7,12 @@ npm ci
 npm run escenarios
 ```
 
-El programa utiliza `CheckoutService` y el repositorio en memoria existentes:
+El programa usa `CheckoutService`, el contrato `TiendaRepository` con su implementación en memoria y un procesador de pago simulado. Ejecuta cinco comprobaciones:
 
-1. Compra de dos copias de Elden Ring: verifica la orden, el total y el descuento de stock.
-2. Compra de Undertale sin existencias: espera `StockInsuficienteError` y verifica que el stock permanezca en cero.
-3. Compra de GTA 6 inactivo: espera `ProductoInactivoError` y verifica que el stock no cambie.
+1. Una compra aprobada completa la orden, asigna keys existentes y permite reseñar el juego comprado.
+2. Una compra sin keys disponibles se rechaza.
+3. Una compra de producto inactivo se rechaza sin cambiar sus keys.
+4. Una reseña sin una compra aprobada se rechaza.
+5. Un pago rechazado queda guardado con su motivo y no vende ni asigna keys.
 
-Cada escenario usa un repositorio nuevo. Los rechazos esperados cuentan como éxito; un error distinto o una aceptación inesperada hace que el programa termine con código 1.
-
-La compilación se guarda en `dist`, que ya está ignorado por Git. No se necesita servidor ni base de datos. Estos escenarios prueban el comportamiento actual; no verifican concurrencia ni transacciones.
+Las keys de prueba usan valores marcados como `TEST-*`; no son credenciales comerciales. No se necesitan servidor, base de datos ni datos de tarjeta. El repositorio vuelve a comprobar el inventario y asigna las keys en una operación atómica en memoria.
