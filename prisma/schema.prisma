@@ -1,0 +1,93 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Usuario {
+  id            String   @id @default(cuid())
+  nombre        String
+  correo        String   @unique
+  telefono      String
+  passwordHash  String
+  rol           String   @default("CLIENTE")
+  creadoEn      DateTime @default(now())
+  actualizadoEn DateTime @updatedAt
+}
+
+model Producto {
+  id                   String              @id @default(cuid())
+  nombre               String
+  descripcion          String
+  precioCentavos       Int
+  umbralStockBajo      Int                 @default(1)
+  activo               Boolean             @default(true)
+  clasificacionSistema String
+  clasificacionValor   String
+  creadoEn             DateTime            @default(now())
+  actualizadoEn        DateTime            @updatedAt
+  imagenes             ImagenProducto[]
+  categorias           ProductoCategoria[]
+  generos              ProductoGenero[]
+  keys                 KeyDigital[]
+
+  @@index([activo, nombre])
+  @@index([precioCentavos])
+}
+
+model ImagenProducto {
+  id         String   @id @default(cuid())
+  url        String
+  textoAlt   String?
+  posicion   Int      @default(0)
+  productoId String
+  producto   Producto @relation(fields: [productoId], references: [id], onDelete: Cascade)
+
+  @@index([productoId, posicion])
+}
+
+model Categoria {
+  id        String              @id @default(cuid())
+  nombre    String              @unique
+  productos ProductoCategoria[]
+}
+
+model ProductoCategoria {
+  productoId  String
+  categoriaId String
+  producto    Producto  @relation(fields: [productoId], references: [id], onDelete: Cascade)
+  categoria   Categoria @relation(fields: [categoriaId], references: [id], onDelete: Cascade)
+
+  @@id([productoId, categoriaId])
+  @@index([categoriaId])
+}
+
+model Genero {
+  id        String           @id @default(cuid())
+  nombre    String           @unique
+  productos ProductoGenero[]
+}
+
+model ProductoGenero {
+  productoId String
+  generoId   String
+  producto   Producto @relation(fields: [productoId], references: [id], onDelete: Cascade)
+  genero     Genero   @relation(fields: [generoId], references: [id], onDelete: Cascade)
+
+  @@id([productoId, generoId])
+  @@index([generoId])
+}
+
+model KeyDigital {
+  id         String   @id @default(cuid())
+  productoId String
+  clave      String   @unique
+  estado     String   @default("DISPONIBLE")
+  creadoEn   DateTime @default(now())
+  producto   Producto @relation(fields: [productoId], references: [id], onDelete: Restrict)
+
+  @@index([productoId, estado])
+}
