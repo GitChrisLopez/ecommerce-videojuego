@@ -7,6 +7,7 @@ import { RegisterPage } from './features/auth/pages/register-page';
 import { CatalogPage } from './features/catalog/pages/catalog-page';
 import { ProductDetailPage } from './features/detail/pages/product-detail-page';
 import { CartPage } from './features/cart/pages/cart-page';
+import { CheckoutPage } from './features/checkout/pages/checkout-page';
 
 export const routes: Routes = [
   { path: '', component: CatalogPage },
@@ -14,7 +15,7 @@ export const routes: Routes = [
   { path: 'registro', component: RegisterPage },
   { path: 'juegos/:id', component: ProductDetailPage },
   { path: 'carrito', component: CartPage, canActivate: [authGuard] },
-  { path: 'checkout', component: PlaceholderPage, canActivate: [authGuard], data: { title: 'Finalizar compra', description: 'Confirma el pago simulado y recibe tus keys digitales.' } },
+  { path: 'checkout', component: CheckoutPage, canActivate: [authGuard] },
   { path: 'cuenta/pedidos', component: PlaceholderPage, canActivate: [authGuard], data: { title: 'Tus pedidos', description: 'Consulta el estado de tus compras.' } },
   { path: 'cuenta/pedidos/:id', component: PlaceholderPage, canActivate: [authGuard], data: { title: 'Detalle del pedido', description: 'Consulta los productos y keys asignadas a esta compra.' } },
   { path: 'no-encontrado', component: NotFoundPage },
