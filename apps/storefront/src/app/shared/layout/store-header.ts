@@ -1,5 +1,6 @@
-import { Component, signal } from '@angular/core';
-import { RouterLink, RouterLinkActive } from '@angular/router';
+import { Component, inject, signal } from '@angular/core';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { SessionStore } from '../../core/session/session-store';
 
 @Component({
   selector: 'store-header',
@@ -18,9 +19,14 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
         </button>
         <nav id="site-navigation" class="navigation" [class.navigation-open]="menuOpen()" aria-label="Navegación principal">
           <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" (click)="menuOpen.set(false)">Catálogo</a>
-          <a routerLink="/cuenta/pedidos" routerLinkActive="active" (click)="menuOpen.set(false)">Mis pedidos</a>
           <a class="cart-link" routerLink="/carrito" (click)="menuOpen.set(false)"><span aria-hidden="true">▱</span> Carrito</a>
-          <a class="account-link" routerLink="/login" (click)="menuOpen.set(false)">Entrar</a>
+          @if (session.currentUser(); as user) {
+            <a routerLink="/cuenta/pedidos" routerLinkActive="active" (click)="menuOpen.set(false)">Mis pedidos</a>
+            <span class="greeting">Hola, {{ user.nombre }}</span>
+            <button class="account-link" type="button" (click)="logout()">Salir</button>
+          } @else {
+            <a class="account-link" routerLink="/login" (click)="menuOpen.set(false)">Entrar</a>
+          }
         </nav>
       </div>
     </header>
@@ -40,6 +46,8 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
     .navigation a:hover, .navigation a.active { color: var(--accent); }
     .navigation .account-link { padding: .65rem 1rem; border: 1px solid var(--line-strong); border-radius: .7rem; color: var(--ink); }
     .navigation .account-link:hover { border-color: var(--accent); color: var(--accent); }
+    .navigation button.account-link { background: #fff; font-weight: 600; cursor: pointer; }
+    .greeting { color: var(--muted); font-size: .86rem; }
     .cart-link { display: inline-flex; align-items: center; gap: .4rem; }
     .cart-link span { font-size: 1.3rem; }
     .menu-toggle { display: none; border: 0; background: transparent; color: var(--ink); font-size: 1.35rem; }
@@ -54,5 +62,13 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
   `],
 })
 export class StoreHeader {
+  protected readonly session = inject(SessionStore);
+  private readonly router = inject(Router);
   protected readonly menuOpen = signal(false);
+
+  protected logout(): void {
+    this.session.end();
+    this.menuOpen.set(false);
+    void this.router.navigateByUrl('/');
+  }
 }

@@ -76,8 +76,9 @@ export function mensajeAmigable(error: unknown, fallback = 'No pudimos completar
   if (error.status === 0) return error.message;
   if (error.status === 404) return 'No encontramos el contenido que buscas.';
   if (error.status === 409) {
+    if (/correo/.test(message) && /existe/.test(message)) return 'Ya existe una cuenta con ese correo. Prueba iniciar sesión.';
     if (/stock|key|disponible/.test(message)) return 'No hay suficientes keys disponibles para esa cantidad. Actualiza el carrito e inténtalo de nuevo.';
-    if (/compra aprobada|reseñ|reseñ/.test(message)) return 'Solo puedes reseñar un juego que hayas comprado.';
+    if (/compra aprobada|reseñ/.test(message)) return 'Solo puedes reseñar un juego que hayas comprado.';
     if (/inactiv/.test(message)) return 'Este juego ya no está disponible para compra.';
     if (/carrito vacío/.test(message)) return 'Agrega un juego al carrito antes de continuar.';
     if (/método de pago/.test(message)) return 'Elige un método de pago activo para continuar.';
