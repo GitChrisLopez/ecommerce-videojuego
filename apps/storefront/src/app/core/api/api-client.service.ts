@@ -23,7 +23,7 @@ export class ApiClient {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = inject(API_BASE_URL).replace(/\/$/, '');
 
-  get<T>(path: string, query?: Record<string, string | number | boolean | undefined>): Observable<T> {
+  get<T>(path: string, query?: object): Observable<T> {
     let params = new HttpParams();
     for (const [key, value] of Object.entries(query ?? {})) {
       if (value !== undefined) params = params.set(key, String(value));

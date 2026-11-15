@@ -4,9 +4,10 @@ import { PlaceholderPage } from './shared/pages/placeholder-page';
 import { authGuard } from './core/session/auth.guard';
 import { LoginPage } from './features/auth/pages/login-page';
 import { RegisterPage } from './features/auth/pages/register-page';
+import { CatalogPage } from './features/catalog/pages/catalog-page';
 
 export const routes: Routes = [
-  { path: '', component: PlaceholderPage, data: { title: 'Juegos digitales', description: 'Encuentra tu próxima aventura y recibe tu key digital después de completar la compra.' } },
+  { path: '', component: CatalogPage },
   { path: 'login', component: LoginPage },
   { path: 'registro', component: RegisterPage },
   { path: 'juegos/:id', component: PlaceholderPage, data: { title: 'Detalle del juego', description: 'Esta página tendrá un enlace propio para compartir el juego.' } },
