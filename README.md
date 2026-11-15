@@ -49,6 +49,30 @@ El inventario se cuenta a partir de keys disponibles. El checkout guarda orden, 
 
 El registro público siempre crea clientes. El JWT firmado dura 60 minutos y cada petición protegida consulta el usuario y su rol actual. Las contraseñas se almacenan con bcrypt. El pago solo es simulado y no recibe ni almacena datos de tarjeta.
 
+## Portal público del cliente
+
+El storefront es una aplicación Angular independiente ubicada en [`apps/storefront`](apps/storefront/README.md). Requiere Node.js 24.15 o posterior dentro de la rama 24, o Node.js 26 o posterior (el proyecto se validó con Node 24.18.0); la API NestJS puede ejecutarse por separado. La interfaz consume el servicio por HTTP y no incluye un panel administrativo.
+
+En una terminal prepara y ejecuta la API según los pasos anteriores. En otra, instala y levanta el portal:
+
+```powershell
+npm --prefix apps/storefront ci
+npm --prefix apps/storefront start -- --host localhost --port 4200
+```
+
+Abre `http://localhost:4200`. La dirección de la API se configura en [`apps/storefront/public/app-config.json`](apps/storefront/public/app-config.json). Para desarrollo local debe apuntar a `http://localhost:3000`. En el `.env` local de la API, `FRONTEND_ORIGIN` debe ser exactamente `http://localhost:4200`; si el archivo ya existe, cambia solo esa variable para conservar el resto de la configuración. No reemplaces ni publiques `.env`.
+
+El portal incluye catálogo, filtros, detalle compartible, reseñas, registro, inicio y cierre de sesión, carrito, checkout digital e historial de pedidos. La semilla no crea órdenes: el historial comienza vacío y se llena al comprar desde el portal. Si una cuenta recién creada no tiene método de pago, puede crear uno simulado desde el checkout sin introducir datos bancarios.
+
+Para compilar y ejecutar sus pruebas:
+
+```powershell
+npm --prefix apps/storefront run build
+npm --prefix apps/storefront test -- --watch=false
+```
+
+Para actualizar los contratos del frontend desde Swagger, levanta primero la API y ejecuta `npm --prefix apps/storefront run contracts:generate`. El generador lee `http://localhost:3000/docs-json`; puedes cambiar la dirección con `API_OPENAPI_URL`.
+
 ## Documento PDF
 
 Consulta el [modelo de datos, puntos de entrada REST y permisos por rol](output/pdf/avance-2-modelo-datos-api-roles.pdf). El archivo [.env.example](.env.example) contiene únicamente marcadores de configuración; reemplázalos localmente en .env.
