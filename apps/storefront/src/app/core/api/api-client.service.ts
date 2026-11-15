@@ -49,12 +49,18 @@ export class ApiClient {
 
   private unwrap<T>(request: Observable<SuccessEnvelope<T>>): Observable<T> {
     return request.pipe(
-      map((response) => response.data),
+      map((response: unknown) => {
+        if (!isSuccessEnvelope<T>(response)) {
+          throw new StoreApiError(502, 'INVALID_RESPONSE', 'El servicio respondió con un formato inesperado.');
+        }
+        return response.data;
+      }),
       catchError((error: unknown) => throwError(() => this.toStoreError(error))),
     );
   }
 
   private toStoreError(error: unknown): StoreApiError {
+    if (error instanceof StoreApiError) return error;
     if (!(error instanceof HttpErrorResponse)) {
       return new StoreApiError(0, 'NETWORK_ERROR', 'No se pudo conectar con la tienda. Revisa tu conexión e inténtalo de nuevo.');
     }
@@ -70,11 +76,19 @@ export class ApiClient {
   }
 }
 
+function isSuccessEnvelope<T>(value: unknown): value is SuccessEnvelope<T> {
+  return typeof value === 'object' && value !== null && 'success' in value && value.success === true && 'data' in value;
+}
+
 export function mensajeAmigable(error: unknown, fallback = 'No pudimos completar la solicitud. Inténtalo de nuevo.'): string {
   if (!(error instanceof StoreApiError)) return fallback;
   const message = error.message.toLocaleLowerCase('es');
   if (error.status === 0) return error.message;
+  if (error.status === 400) return 'Revisa los datos e inténtalo de nuevo.';
   if (error.status === 404) return 'No encontramos el contenido que buscas.';
+  if (error.status === 401) return 'Tu sesión ya no es válida. Inicia sesión para continuar.';
+  if (error.status === 403) return 'Tu cuenta no tiene permiso para consultar este contenido.';
+  if (error.status === 502) return 'La tienda respondió de una forma inesperada. Inténtalo de nuevo más tarde.';
   if (error.status === 409) {
     if (/correo/.test(message) && /existe/.test(message)) return 'Ya existe una cuenta con ese correo. Prueba iniciar sesión.';
     if (/stock|key|disponible/.test(message)) return 'No hay suficientes keys disponibles para esa cantidad. Actualiza el carrito e inténtalo de nuevo.';

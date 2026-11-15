@@ -34,13 +34,12 @@ import { CatalogService } from '../catalog.service';
         <div class="filter-row">
           <div class="field"><label for="category">Categoría</label><select id="category" formControlName="categoriaId"><option value="">Todas</option>@for (category of categories(); track category.id) { <option [value]="category.id">{{ category.nombre }}</option> }</select></div>
           <div class="field"><label for="genre">Género</label><select id="genre" formControlName="generoId"><option value="">Todos</option>@for (genre of genres(); track genre.id) { <option [value]="genre.id">{{ genre.nombre }}</option> }</select></div>
-          <div class="field price-field"><label for="price-min">Precio desde</label><div class="price-input"><span>$</span><input id="price-min" type="number" min="0" step="0.01" formControlName="precioMinimo" placeholder="0" /></div></div>
-          <div class="field price-field"><label for="price-max">Hasta</label><div class="price-input"><span>$</span><input id="price-max" type="number" min="0" step="0.01" formControlName="precioMaximo" placeholder="Sin límite" /></div></div>
+          <div class="field price-field"><label for="price-min">Precio desde</label><div class="price-input"><span>$</span><input id="price-min" type="number" min="0" step="0.01" formControlName="precioMinimo" placeholder="0" [attr.aria-invalid]="priceError('precioMinimo') ? 'true' : null" [attr.aria-describedby]="priceError('precioMinimo') ? 'min-price-error' : null" /></div>@if (priceError('precioMinimo'); as message) { <small id="min-price-error" class="price-error">{{ message }}</small> }</div>
+          <div class="field price-field"><label for="price-max">Hasta</label><div class="price-input"><span>$</span><input id="price-max" type="number" min="0" step="0.01" formControlName="precioMaximo" placeholder="Sin límite" [attr.aria-invalid]="priceError('precioMaximo') ? 'true' : null" [attr.aria-describedby]="priceError('precioMaximo') ? 'max-price-error' : null" /></div>@if (priceError('precioMaximo'); as message) { <small id="max-price-error" class="price-error">{{ message }}</small> }</div>
           <div class="field sort-field"><label for="sort">Ordenar por</label><select id="sort" formControlName="ordenarPor"><option value="NOMBRE_ASC">Nombre</option><option value="PRECIO_ASC">Precio: menor a mayor</option><option value="PRECIO_DESC">Precio: mayor a menor</option></select></div>
           <button class="button button-primary apply-button" type="submit">Aplicar filtros</button>
           <button class="clear-button" type="button" (click)="clearFilters()">Limpiar</button>
         </div>
-        @if (filterError()) { <p class="filter-error" role="alert">{{ filterError() }}</p> }
         @if (taxonomyError()) { <p class="filter-error" role="status">{{ taxonomyError() }}</p> }
       </form>
 
@@ -98,6 +97,7 @@ import { CatalogService } from '../catalog.service';
     .clear-button { min-height: 2.65rem; border: 0; background: transparent; color: var(--muted); font-size: .82rem; font-weight: 700; cursor: pointer; }
     .clear-button:hover { color: var(--accent); }
     .filter-error { margin: .75rem 0 0; color: var(--danger); font-size: .82rem; }
+    .price-error { color: var(--danger); font-size: .72rem; line-height: 1.35; }
     .product-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.2rem; }
     .state-card { min-height: 16rem; margin-top: 1rem; padding: 2rem; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 1px dashed var(--line-strong); border-radius: var(--radius-lg); background: rgb(255 255 255 / 65%); text-align: center; }
     .state-icon { display: grid; width: 2.7rem; aspect-ratio: 1; place-items: center; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-size: 1.25rem; font-weight: 800; }
@@ -128,7 +128,6 @@ export class CatalogPage implements OnInit {
   protected readonly pageCount = signal(1);
   protected readonly errorMessage = signal('');
   protected readonly taxonomyError = signal('');
-  protected readonly filterError = signal('');
   protected readonly skeletons = [1, 2, 3, 4, 5, 6];
   protected readonly form = this.formBuilder.nonNullable.group({
     texto: [''], categoriaId: [''], generoId: [''], precioMinimo: [''], precioMaximo: [''], ordenarPor: ['NOMBRE_ASC'],
@@ -140,20 +139,17 @@ export class CatalogPage implements OnInit {
   }
 
   protected applyFilters(): void {
+    this.form.controls.precioMinimo.markAsTouched();
+    this.form.controls.precioMaximo.markAsTouched();
+    if (this.priceError('precioMinimo') || this.priceError('precioMaximo')) return;
     const min = this.toCents(this.form.controls.precioMinimo.value);
     const max = this.toCents(this.form.controls.precioMaximo.value);
-    if (min !== undefined && max !== undefined && min > max) {
-      this.filterError.set('El precio mínimo no puede ser mayor al máximo.');
-      return;
-    }
-    this.filterError.set('');
     this.page.set(1);
     this.loadProducts();
   }
 
   protected clearFilters(): void {
     this.form.reset({ texto: '', categoriaId: '', generoId: '', precioMinimo: '', precioMaximo: '', ordenarPor: 'NOMBRE_ASC' });
-    this.filterError.set('');
     this.page.set(1);
     this.loadProducts();
   }
@@ -168,6 +164,19 @@ export class CatalogPage implements OnInit {
   protected hasFilters(): boolean {
     const value = this.form.getRawValue();
     return Boolean(value.texto || value.categoriaId || value.generoId || value.precioMinimo || value.precioMaximo);
+  }
+
+  protected priceError(field: 'precioMinimo' | 'precioMaximo'): string {
+    const value = this.form.controls[field].value.trim();
+    if (!this.form.controls[field].touched || !value) return '';
+    if (!/^\d+(?:\.\d{1,2})?$/.test(value) || !Number.isFinite(Number(value))) return 'Escribe un precio válido con hasta dos decimales.';
+    const amount = Number(value);
+    if (amount < 0) return 'El precio no puede ser negativo.';
+    if (field === 'precioMaximo') {
+      const min = this.form.controls.precioMinimo.value.trim();
+      if (min && Number.isFinite(Number(min)) && amount < Number(min)) return 'El precio máximo debe ser igual o mayor al mínimo.';
+    }
+    return '';
   }
 
   private loadTaxonomy(): void {

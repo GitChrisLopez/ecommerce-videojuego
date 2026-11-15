@@ -201,7 +201,7 @@ export class ProductDetailPage implements OnInit {
 
   protected addToCart(game: Producto): void {
     if (!this.session.isAuthenticated()) {
-      const returnUrl = `${this.router.url.split('?')[0]}?agregar=1`;
+      const returnUrl = `${this.router.url.split('?')[0]}?agregar=1&cantidad=${this.quantity()}`;
       void this.router.navigate(['/login'], { queryParams: { returnUrl } });
       this.notice.show('Inicia sesión para guardar este juego; después volverás aquí y se agregará al carrito.');
       return;
@@ -282,7 +282,9 @@ export class ProductDetailPage implements OnInit {
         this.loadTaxonomy(product);
         this.loadReviews(id);
         if (this.route.snapshot.queryParamMap.get('agregar') === '1') {
-          void this.router.navigate([], { relativeTo: this.route, queryParams: { agregar: null }, queryParamsHandling: 'merge', replaceUrl: true });
+          const requestedQuantity = Number(this.route.snapshot.queryParamMap.get('cantidad'));
+          this.quantity.set(Number.isInteger(requestedQuantity) && requestedQuantity > 0 && requestedQuantity <= product.keysDisponibles ? requestedQuantity : 1);
+          void this.router.navigate([], { relativeTo: this.route, queryParams: { agregar: null, cantidad: null }, queryParamsHandling: 'merge', replaceUrl: true });
           this.addToCart(product);
         }
       },

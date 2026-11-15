@@ -97,6 +97,7 @@ export class LoginPage {
       next: (credential) => {
         this.submitting.set(false);
         if (credential.usuario.rol !== 'CLIENTE') {
+          this.session.end();
           this.errorMessage.set('Este portal es para clientes. El panel administrativo no forma parte de esta aplicación.');
           return;
         }
