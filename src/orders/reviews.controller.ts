@@ -7,6 +7,7 @@ import { TIENDA_REPOSITORY } from '../dominio/tienda.repository.js';
 import type { TiendaRepository } from '../dominio/tienda.repository.js';
 import { BuscarResenasQueryDto, CrearResenaHttpDto } from './dto/resena.dto.js';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import { ApiFailureResponse, ApiSuccessArrayResponse, ApiSuccessResponse, ApiResenaDto } from '../http/swagger-contracts.js';
 
 @Controller('reviews')
 @ApiTags('Reseñas')
@@ -17,6 +18,8 @@ export class ReviewsController {
     ) {}
 
     @Get()
+    @ApiSuccessArrayResponse(ApiResenaDto)
+    @ApiFailureResponse(400)
     listar(@Query() query: BuscarResenasQueryDto) {
         return this.repo.listarResenas(query.productoId);
     }
@@ -24,6 +27,11 @@ export class ReviewsController {
     @Post()
     @UseGuards(AuthGuard)
     @ApiBearerAuth()
+    @ApiSuccessResponse(ApiResenaDto, 201)
+    @ApiFailureResponse(400)
+    @ApiFailureResponse(401)
+    @ApiFailureResponse(404)
+    @ApiFailureResponse(409)
     crear(@CurrentUser() usuario: UsuarioAutenticado, @Body() dto: CrearResenaHttpDto) {
         return this.checkout.crearResena({
             usuarioId: usuario.id,

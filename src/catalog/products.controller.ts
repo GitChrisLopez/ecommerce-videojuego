@@ -11,6 +11,12 @@ import { AjusteInventarioDto } from './dto/ajuste-inventario.dto.js';
 import { CatalogoQueryDto } from './dto/catalogo-query.dto.js';
 import { ActualizarProductoDto, CrearProductoDto } from './dto/producto.dto.js';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import {
+    ApiFailureResponse,
+    ApiSuccessResponse,
+    ApiProductoCatalogoDto,
+    ApiProductoDto,
+} from '../http/swagger-contracts.js';
 
 @Controller('products')
 @ApiTags('Productos')
@@ -21,6 +27,8 @@ export class ProductsController {
     ) {}
 
     @Get()
+    @ApiSuccessResponse(ApiProductoCatalogoDto)
+    @ApiFailureResponse(400)
     listar(@Query() query: CatalogoQueryDto) {
         return this.catalog.catalogo(query);
     }
@@ -34,6 +42,8 @@ export class ProductsController {
     }
 
     @Get(':id')
+    @ApiSuccessResponse(ApiProductoDto)
+    @ApiFailureResponse(404)
     detalle(@Param('id') id: string) {
         return this.catalog.detalle(id);
     }

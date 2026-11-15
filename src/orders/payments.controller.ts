@@ -7,6 +7,7 @@ import { TIENDA_REPOSITORY } from '../dominio/tienda.repository.js';
 import type { TiendaRepository } from '../dominio/tienda.repository.js';
 import { ActualizarMetodoPagoDto, CrearMetodoPagoDto } from './dto/metodo-pago.dto.js';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import { ApiFailureResponse, ApiSuccessArrayResponse, ApiSuccessResponse, ApiMetodoPagoDto, ApiPagoDto } from '../http/swagger-contracts.js';
 
 @Controller('payment-methods')
 @UseGuards(AuthGuard)
@@ -16,11 +17,16 @@ export class PaymentMethodsController {
     constructor(@Inject(TIENDA_REPOSITORY) private readonly repo: TiendaRepository) {}
 
     @Get()
+    @ApiSuccessArrayResponse(ApiMetodoPagoDto)
+    @ApiFailureResponse(401)
     listar(@CurrentUser() usuario: UsuarioAutenticado) {
         return this.repo.listarMetodosPago(usuario.id);
     }
 
     @Post()
+    @ApiSuccessResponse(ApiMetodoPagoDto, 201)
+    @ApiFailureResponse(400)
+    @ApiFailureResponse(401)
     crear(@CurrentUser() usuario: UsuarioAutenticado, @Body() dto: CrearMetodoPagoDto) {
         return this.repo.guardarMetodoPago({
             id: randomUUID(),
@@ -32,6 +38,11 @@ export class PaymentMethodsController {
     }
 
     @Patch(':id')
+    @ApiSuccessResponse(ApiMetodoPagoDto)
+    @ApiFailureResponse(400)
+    @ApiFailureResponse(401)
+    @ApiFailureResponse(403)
+    @ApiFailureResponse(404)
     async actualizar(@CurrentUser() usuario: UsuarioAutenticado, @Param('id') id: string, @Body() dto: ActualizarMetodoPagoDto) {
         const existente = await this.repo.buscarMetodoPagoPorId(id);
         if (!existente) throw new NotFoundException('No se encontró el método de pago.');
@@ -52,6 +63,8 @@ export class PaymentsController {
     constructor(@Inject(TIENDA_REPOSITORY) private readonly repo: TiendaRepository) {}
 
     @Get()
+    @ApiSuccessArrayResponse(ApiPagoDto)
+    @ApiFailureResponse(401)
     listar(@CurrentUser() usuario: UsuarioAutenticado) {
         return this.repo.listarPagos(usuario.rol === 'ADMINISTRADOR' ? undefined : usuario.id);
     }

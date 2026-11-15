@@ -9,6 +9,14 @@ import { CartService } from './cart.service.js';
 import { CheckoutDto } from './dto/checkout.dto.js';
 import { OrdenQueryDto } from './dto/orden-query.dto.js';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import {
+    ApiFailureResponse,
+    ApiSuccessArrayResponse,
+    ApiSuccessResponse,
+    ApiCheckoutDto,
+    ApiOrdenDetalleDto,
+    ApiOrdenDto,
+} from '../http/swagger-contracts.js';
 
 @Controller('orders')
 @UseGuards(AuthGuard)
@@ -22,6 +30,8 @@ export class OrdersController {
     ) {}
 
     @Get()
+    @ApiSuccessArrayResponse(ApiOrdenDto)
+    @ApiFailureResponse(401)
     async listar(@CurrentUser() usuario: UsuarioAutenticado, @Query() query: OrdenQueryDto) {
         const admin = usuario.rol === 'ADMINISTRADOR';
         return this.repo.listarOrdenes({
@@ -34,6 +44,10 @@ export class OrdersController {
     }
 
     @Get(':id')
+    @ApiSuccessResponse(ApiOrdenDetalleDto)
+    @ApiFailureResponse(401)
+    @ApiFailureResponse(403)
+    @ApiFailureResponse(404)
     async detalle(@CurrentUser() usuario: UsuarioAutenticado, @Param('id') id: string) {
         const orden = await this.repo.buscarOrdenPorId(id);
         if (!orden) throw new NotFoundException('No se encontró la orden solicitada.');
@@ -42,6 +56,10 @@ export class OrdersController {
     }
 
     @Post()
+    @ApiSuccessResponse(ApiCheckoutDto, 201)
+    @ApiFailureResponse(400)
+    @ApiFailureResponse(401)
+    @ApiFailureResponse(409)
     async checkout(@CurrentUser() usuario: UsuarioAutenticado, @Body() dto: CheckoutDto) {
         const carrito = await this.repo.obtenerCarrito(usuario.id);
         const resultado = await this.checkoutService.procesarCompra({
