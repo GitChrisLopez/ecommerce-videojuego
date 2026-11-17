@@ -77,6 +77,8 @@ Para actualizar los contratos del frontend desde Swagger, levanta primero la API
 
 Consulta el [modelo de datos, puntos de entrada REST y permisos por rol](output/pdf/avance-2-modelo-datos-api-roles.pdf). El archivo [.env.example](.env.example) contiene únicamente marcadores de configuración; reemplázalos localmente en .env.
 
+Para el portal público, consulta el [mapa de pantallas, casos de uso y alcance](output/pdf/mapa-pantallas-y-casos-uso-storefront.pdf).
+
 ## Recursos principales
 
 - `POST /auth/register`, `POST /auth/login`
