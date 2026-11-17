@@ -43,22 +43,45 @@ async function main(): Promise<void> {
         });
     }));
 
-    const categorias = await Promise.all(['Acción', 'Aventura', 'Independiente'].map((nombre) => prisma.categoria.upsert({
+    const categorias = await Promise.all(['Acción', 'Aventura', 'Independiente', 'Estrategia', 'Deportes', 'Simulación', 'Terror', 'Plataformas'].map((nombre) => prisma.categoria.upsert({
         where: { nombre }, create: { nombre }, update: {},
     })));
-    const generos = await Promise.all(['RPG', 'Acción', 'Indie', 'Aventura'].map((nombre) => prisma.genero.upsert({
+    const generos = await Promise.all(['RPG', 'Acción', 'Indie', 'Aventura', 'Estrategia', 'Deportes', 'Carreras', 'Simulación', 'Terror', 'Plataformas', 'Puzles'].map((nombre) => prisma.genero.upsert({
         where: { nombre }, create: { nombre }, update: {},
     })));
 
-    const productos = [
-        { id: 'seed-juego-aventura', nombre: 'Aventura de prueba', descripcion: 'Juego activo con keys de prueba para recorrer el checkout.', precioCentavos: 2499, umbralStockBajo: 2, activo: true, clasificacionSistema: 'PEGI', clasificacionValor: '12' },
-        { id: 'seed-juego-indie', nombre: 'Indie de prueba', descripcion: 'Juego activo de ejemplo con pocas unidades.', precioCentavos: 999, umbralStockBajo: 1, activo: true, clasificacionSistema: 'ESRB', clasificacionValor: 'E' },
-        { id: 'seed-juego-inactivo', nombre: 'Juego fuera de catálogo', descripcion: 'Ejemplo inactivo para probar validaciones.', precioCentavos: 4999, umbralStockBajo: 1, activo: false, clasificacionSistema: 'PEGI', clasificacionValor: '18' },
-        { id: 'seed-juego-sin-keys', nombre: 'Juego agotado', descripcion: 'Ejemplo activo sin keys disponibles.', precioCentavos: 1999, umbralStockBajo: 1, activo: true, clasificacionSistema: 'PEGI', clasificacionValor: '7' },
+    const productos: Array<{
+        id: string;
+        nombre: string;
+        descripcion: string;
+        precioCentavos: number;
+        umbralStockBajo: number;
+        activo: boolean;
+        clasificacionSistema: string;
+        clasificacionValor: string;
+        categorias: string[];
+        generos: string[];
+        cantidadKeys: number;
+    }> = [
+        { id: 'seed-juego-aventura', nombre: 'Aventura de prueba', descripcion: 'Juego activo con keys de prueba para recorrer el checkout.', precioCentavos: 2499, umbralStockBajo: 2, activo: true, clasificacionSistema: 'PEGI', clasificacionValor: '12', categorias: ['Aventura'], generos: ['Aventura', 'RPG'], cantidadKeys: 12 },
+        { id: 'seed-juego-indie', nombre: 'Indie de prueba', descripcion: 'Juego activo de ejemplo con pocas unidades.', precioCentavos: 999, umbralStockBajo: 1, activo: true, clasificacionSistema: 'ESRB', clasificacionValor: 'E', categorias: ['Independiente'], generos: ['Indie'], cantidadKeys: 3 },
+        { id: 'seed-juego-inactivo', nombre: 'Juego fuera de catálogo', descripcion: 'Ejemplo inactivo para probar validaciones.', precioCentavos: 4999, umbralStockBajo: 1, activo: false, clasificacionSistema: 'PEGI', clasificacionValor: '18', categorias: ['Acción'], generos: ['Acción'], cantidadKeys: 2 },
+        { id: 'seed-juego-sin-keys', nombre: 'Juego agotado', descripcion: 'Ejemplo activo sin keys disponibles.', precioCentavos: 1999, umbralStockBajo: 1, activo: true, clasificacionSistema: 'PEGI', clasificacionValor: '7', categorias: ['Plataformas'], generos: ['Plataformas'], cantidadKeys: 0 },
+        { id: 'seed-juego-nebula', nombre: 'Náufragos de Nébula', descripcion: 'Explora una estación perdida y descubre qué ocurrió con su tripulación.', precioCentavos: 3499, umbralStockBajo: 2, activo: true, clasificacionSistema: 'PEGI', clasificacionValor: '12', categorias: ['Aventura', 'Independiente'], generos: ['Aventura', 'RPG'], cantidadKeys: 6 },
+        { id: 'seed-juego-bastion', nombre: 'Último Bastión', descripcion: 'Organiza tus defensas y protege la ciudad en cada temporada.', precioCentavos: 7999, umbralStockBajo: 2, activo: true, clasificacionSistema: 'PEGI', clasificacionValor: '16', categorias: ['Estrategia', 'Acción'], generos: ['Estrategia', 'Acción'], cantidadKeys: 5 },
+        { id: 'seed-juego-grand-prix', nombre: 'Grand Prix Solar', descripcion: 'Compite en circuitos futuristas con distintos niveles de dificultad.', precioCentavos: 1999, umbralStockBajo: 2, activo: true, clasificacionSistema: 'ESRB', clasificacionValor: 'E', categorias: ['Deportes'], generos: ['Carreras'], cantidadKeys: 7 },
+        { id: 'seed-juego-bosque', nombre: 'Bosque de Bruma', descripcion: 'Resuelve acertijos y encuentra el camino entre plataformas y ruinas.', precioCentavos: 1299, umbralStockBajo: 2, activo: true, clasificacionSistema: 'PEGI', clasificacionValor: '7', categorias: ['Independiente', 'Plataformas'], generos: ['Indie', 'Plataformas', 'Puzles'], cantidadKeys: 6 },
+        { id: 'seed-juego-cancha', nombre: 'Cancha de Campeones', descripcion: 'Forma un equipo y juega una temporada de partidos rápidos.', precioCentavos: 5999, umbralStockBajo: 2, activo: true, clasificacionSistema: 'ESRB', clasificacionValor: 'E', categorias: ['Deportes'], generos: ['Deportes'], cantidadKeys: 5 },
+        { id: 'seed-juego-medianoche', nombre: 'Turno de Medianoche', descripcion: 'Investiga los sucesos extraños de un hotel que nunca cierra.', precioCentavos: 4499, umbralStockBajo: 2, activo: true, clasificacionSistema: 'PEGI', clasificacionValor: '18', categorias: ['Terror', 'Aventura'], generos: ['Terror', 'Aventura'], cantidadKeys: 4 },
+        { id: 'seed-juego-cobalto', nombre: 'Estación Cobalto', descripcion: 'Administra recursos, energía y rutas en una colonia orbital.', precioCentavos: 2799, umbralStockBajo: 2, activo: true, clasificacionSistema: 'PEGI', clasificacionValor: '12', categorias: ['Simulación', 'Estrategia'], generos: ['Simulación', 'Estrategia'], cantidadKeys: 6 },
+        { id: 'seed-juego-piezas-cosmos', nombre: 'Piezas del Cosmos', descripcion: 'Completa desafíos de lógica mientras recorres constelaciones.', precioCentavos: 499, umbralStockBajo: 2, activo: true, clasificacionSistema: 'ESRB', clasificacionValor: 'E', categorias: ['Independiente'], generos: ['Puzles', 'Indie'], cantidadKeys: 5 },
     ];
 
-    for (const [indice, producto] of productos.entries()) {
-        await prisma.producto.upsert({ where: { id: producto.id }, create: producto, update: producto });
+    const categoriaPorNombre = new Map(categorias.map((categoria) => [categoria.nombre, categoria.id]));
+    const generoPorNombre = new Map(generos.map((genero) => [genero.nombre, genero.id]));
+    for (const producto of productos) {
+        const { categorias: nombresCategorias, generos: nombresGeneros, cantidadKeys, ...datosProducto } = producto;
+        await prisma.producto.upsert({ where: { id: producto.id }, create: datosProducto, update: datosProducto });
         await prisma.imagenProducto.deleteMany({ where: { productoId: producto.id } });
         await prisma.imagenProducto.create({ data: {
             productoId: producto.id,
@@ -68,14 +91,17 @@ async function main(): Promise<void> {
         } });
         await prisma.productoCategoria.deleteMany({ where: { productoId: producto.id } });
         await prisma.productoGenero.deleteMany({ where: { productoId: producto.id } });
-        await prisma.productoCategoria.createMany({ data: [{ productoId: producto.id, categoriaId: categorias[indice % categorias.length]!.id }] });
-        await prisma.productoGenero.createMany({ data: [{ productoId: producto.id, generoId: generos[indice % generos.length]!.id }] });
+        await prisma.productoCategoria.createMany({ data: nombresCategorias.map((nombre) => ({ productoId: producto.id, categoriaId: categoriaPorNombre.get(nombre)! })) });
+        await prisma.productoGenero.createMany({ data: nombresGeneros.map((nombre) => ({ productoId: producto.id, generoId: generoPorNombre.get(nombre)! })) });
     }
 
     const keys: Array<{ productoId: string; clave: string }> = [];
-    for (let numero = 1; numero <= 12; numero++) keys.push({ productoId: productos[0]!.id, clave: `DEMO-AVENTURA-${String(numero).padStart(3, '0')}` });
-    for (let numero = 1; numero <= 3; numero++) keys.push({ productoId: productos[1]!.id, clave: `DEMO-INDIE-${String(numero).padStart(3, '0')}` });
-    for (let numero = 1; numero <= 2; numero++) keys.push({ productoId: productos[2]!.id, clave: `DEMO-INACTIVO-${String(numero).padStart(3, '0')}` });
+    for (const producto of productos) {
+        const prefijo = producto.id.replace(/^seed-juego-/, '').toUpperCase().replace(/[^A-Z0-9]+/g, '-');
+        for (let numero = 1; numero <= producto.cantidadKeys; numero++) {
+            keys.push({ productoId: producto.id, clave: `DEMO-${prefijo}-${String(numero).padStart(3, '0')}` });
+        }
+    }
     await Promise.all(keys.map(({ productoId, clave }) => prisma.keyDigital.upsert({
         where: { clave },
         create: { productoId, clave, estado: 'DISPONIBLE' },
