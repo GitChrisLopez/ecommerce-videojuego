@@ -27,6 +27,12 @@ export class CatalogService {
         return this.repo.listarProductos();
     }
 
+    async detalleAdministrativo(id: string) {
+        const producto = await this.repo.buscarProductoPorId(id);
+        if (!producto) throw new NotFoundException('No se encontró el juego solicitado.');
+        return producto;
+    }
+
     async crearProducto(dto: CrearProductoDto) {
         await this.validarTaxonomias(dto.categoriaIds, dto.generoIds);
         const producto: Producto = {

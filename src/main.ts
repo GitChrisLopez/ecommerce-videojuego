@@ -1,6 +1,9 @@
 import 'reflect-metadata';
 import 'dotenv/config';
+import path from 'node:path';
+import { mkdirSync } from 'node:fs';
 import { HttpAdapterHost, NestFactory } from '@nestjs/core';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import { ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
@@ -14,11 +17,14 @@ async function bootstrap(): Promise<void> {
     if (process.env.DATABASE_URL?.startsWith('file:')) {
         process.env.DATABASE_URL = prepararArchivoSqlite(process.env.DATABASE_URL);
     }
-    const app = await NestFactory.create(AppModule);
+    const app = await NestFactory.create<NestExpressApplication>(AppModule);
     const config = app.get(ConfigService);
+    const uploadsDirectory = path.resolve(config.getOrThrow<string>('UPLOADS_DIR'));
+    mkdirSync(uploadsDirectory, { recursive: true });
+    app.useStaticAssets(uploadsDirectory, { prefix: '/uploads/' });
     app.use(requestLogger);
     app.enableCors({
-        origin: config.getOrThrow<string>('FRONTEND_ORIGIN'),
+        origin: config.getOrThrow<string[]>('FRONTEND_ORIGINS'),
         methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
         allowedHeaders: ['Content-Type', 'Authorization'],
     });

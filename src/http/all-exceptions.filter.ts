@@ -48,7 +48,13 @@ export class AllExceptionsFilter implements ExceptionFilter {
         } else if (esObjeto(exception)) {
             const nombre = exception.name;
             const ormCode = exception.code;
-            if (typeof nombre === 'string' && erroresDeNegocio.has(nombre)) {
+            if (nombre === 'MulterError') {
+                status = exception.code === 'LIMIT_FILE_SIZE' ? HttpStatus.PAYLOAD_TOO_LARGE : HttpStatus.BAD_REQUEST;
+                code = status === HttpStatus.PAYLOAD_TOO_LARGE ? 'PAYLOAD_TOO_LARGE' : 'BAD_REQUEST';
+                message = status === HttpStatus.PAYLOAD_TOO_LARGE
+                    ? 'La imagen supera el límite de 5 MB.'
+                    : 'No se pudo procesar el archivo. Revisa el formato y vuelve a intentarlo.';
+            } else if (typeof nombre === 'string' && erroresDeNegocio.has(nombre)) {
                 status = HttpStatus.CONFLICT;
                 code = 'BUSINESS_RULE_CONFLICT';
                 if (exception.message && typeof exception.message === 'string') message = exception.message;

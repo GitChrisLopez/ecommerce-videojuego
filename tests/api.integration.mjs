@@ -3,6 +3,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import { createServer } from 'node:net';
 import { existsSync, rmSync } from 'node:fs';
 import path from 'node:path';
+import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import jwt from 'jsonwebtoken';
 import bcrypt from 'bcryptjs';
@@ -18,6 +19,7 @@ const adminPassword = 'integration-admin-password-123';
 const clientEmail = 'client-integration@example.test';
 const clientPassword = 'integration-client-password-123';
 const port = await puertoLibre();
+const uploadsDirectory = path.join(tmpdir(), `ecommerce-videojuego-uploads-${process.pid}`);
 const env = {
     ...process.env,
     DATABASE_URL: databaseUrl,
@@ -25,6 +27,8 @@ const env = {
     JWT_SECRET: jwtSecret,
     JWT_EXPIRES_IN: '60m',
     FRONTEND_ORIGIN: 'http://localhost:5173',
+    FRONTEND_ORIGINS: 'http://localhost:5173,http://localhost:4200,http://localhost:4300',
+    UPLOADS_DIR: uploadsDirectory,
     PORT: String(port),
     SEED_ADMIN_NAME: 'Admin de integración',
     SEED_ADMIN_EMAIL: adminEmail,
@@ -112,7 +116,7 @@ try {
     const database = new PrismaClient({ datasourceUrl: `file:${dbPath.replace(/\\/g, '/')}` });
     try {
         assert.equal(await database.usuario.count(), 2, 'la semilla repetida no duplica usuarios');
-        assert.equal(await database.producto.count(), 4, 'la semilla deja juegos de ejemplo');
+        assert.equal(await database.producto.count(), 12, 'la semilla deja el catálogo ampliado de juegos de ejemplo');
         assert.ok(await database.keyDigital.count() >= 15, 'la semilla deja keys de prueba');
         assert.equal((await database.keyDigital.findUniqueOrThrow({ where: { clave: 'DEMO-AVENTURA-001' } })).estado, 'RETIRADA', 'la semilla repetida no reactiva keys ya vendidas o retiradas');
         const cuenta = await database.usuario.findUniqueOrThrow({ where: { correo: adminEmail } });
@@ -141,6 +145,10 @@ try {
         headers: { Origin: 'http://localhost:5173', 'Access-Control-Request-Method': 'GET' },
     });
     assert.equal(permitido.response.headers.get('access-control-allow-origin'), 'http://localhost:5173');
+    for (const origin of ['http://localhost:4200', 'http://localhost:4300']) {
+        const front = await pedir(base, '/users', { metodo: 'OPTIONS', headers: { Origin: origin, 'Access-Control-Request-Method': 'GET' } });
+        assert.equal(front.response.headers.get('access-control-allow-origin'), origin, `CORS permite ${origin}`);
+    }
     const rechazado = await pedir(base, '/users', {
         metodo: 'OPTIONS',
         headers: { Origin: 'https://otro-origen.example', 'Access-Control-Request-Method': 'GET' },
@@ -192,6 +200,69 @@ try {
     assert.equal(permitidoAdmin.contenido.success, true);
     assert.equal(Object.hasOwn(permitidoAdmin.contenido.data[0], 'passwordHash'), false);
     assert.equal((await pedir(base, '/admin/summary', { token: admin.accessToken })).response.status, 200);
+    assert.equal((await pedir(base, '/products/admin', { token: credencialCliente.accessToken })).response.status, 403, 'el catálogo administrativo requiere rol administrador');
+    assert.equal((await pedir(base, '/products/admin', { token: admin.accessToken })).response.status, 200);
+    assert.equal((await pedir(base, '/products/admin/no-existe', { token: admin.accessToken })).response.status, 404);
+
+    const deniedUploadForm = new FormData();
+    deniedUploadForm.append('file', new Blob([new Uint8Array([1, 2, 3])], { type: 'image/png' }), 'portada.png');
+    const deniedUpload = await fetch(`${base}/uploads/images`, { method: 'POST', headers: { authorization: `Bearer ${credencialCliente.accessToken}` }, body: deniedUploadForm });
+    assert.equal(deniedUpload.status, 403, 'solo administración puede subir imágenes');
+    const anonymousUploadForm = new FormData();
+    anonymousUploadForm.append('file', new Blob([new Uint8Array([1, 2, 3])], { type: 'image/png' }), 'portada.png');
+    const anonymousUpload = await fetch(`${base}/uploads/images`, { method: 'POST', body: anonymousUploadForm });
+    assert.equal(anonymousUpload.status, 401);
+
+    const imageBytes = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/a1cAAAAASUVORK5CYII=', 'base64');
+    const uploadForm = new FormData();
+    uploadForm.append('file', new Blob([imageBytes], { type: 'image/png' }), 'portada.png');
+    const uploaded = await fetch(`${base}/uploads/images`, { method: 'POST', headers: { authorization: `Bearer ${admin.accessToken}` }, body: uploadForm });
+    assert.equal(uploaded.status, 201, 'administrador sube una imagen');
+    const uploadedBody = await uploaded.json();
+    assert.equal(uploadedBody.success, true);
+    const servedImage = await fetch(uploadedBody.data.url);
+    assert.equal(servedImage.status, 200, 'la imagen subida se puede consultar desde su URL pública');
+    assert.equal(servedImage.headers.get('content-type'), 'image/png');
+    assert.deepEqual(Buffer.from(await servedImage.arrayBuffer()), imageBytes);
+
+    const invalidImageForm = new FormData();
+    invalidImageForm.append('file', new Blob(['not an image'], { type: 'text/plain' }), 'not-image.txt');
+    const invalidImage = await fetch(`${base}/uploads/images`, { method: 'POST', headers: { authorization: `Bearer ${admin.accessToken}` }, body: invalidImageForm });
+    assert.equal(invalidImage.status, 400, 'el endpoint rechaza formatos de archivo no permitidos');
+    const tooLargeForm = new FormData();
+    tooLargeForm.append('file', new Blob([new Uint8Array(5 * 1024 * 1024 + 1)], { type: 'image/png' }), 'grande.png');
+    const tooLarge = await fetch(`${base}/uploads/images`, { method: 'POST', headers: { authorization: `Bearer ${admin.accessToken}` }, body: tooLargeForm });
+    assert.equal(tooLarge.status, 413, 'el endpoint rechaza imágenes mayores a 5 MB');
+
+    const productoNuevo = await pedir(base, '/products', {
+        metodo: 'POST', token: admin.accessToken,
+        body: {
+            nombre: 'Juego creado desde administración',
+            descripcion: 'Producto de integración para verificar el ciclo de catálogo.',
+            precioCentavos: 1599,
+            umbralStockBajo: 1,
+            activo: true,
+            imagenes: [uploadedBody.data.url],
+            clasificacionEdad: { sistema: 'PEGI', valor: '12' },
+            categoriaIds: [],
+            generoIds: [],
+        },
+    });
+    assert.equal(productoNuevo.response.status, 201);
+    const productoId = productoNuevo.contenido.data.id;
+    assert.equal((await pedir(base, '/inventory/adjustments', {
+        metodo: 'POST', token: admin.accessToken,
+        body: { productoId, variacion: 1, motivo: 'STOCK', clavesNuevas: ['PANEL-TEST-0001'] },
+    })).response.status, 201);
+    const storefrontNuevo = await pedir(base, '/products');
+    assert.ok(storefrontNuevo.contenido.data.elementos.some((product) => product.id === productoId));
+    assert.equal((await pedir(base, `/products/admin/${productoId}`, { token: admin.accessToken })).response.status, 200);
+    assert.equal((await pedir(base, `/products/${productoId}`, { metodo: 'PATCH', token: admin.accessToken, body: { nombre: 'Juego editado desde administración' } })).response.status, 200);
+    const storefrontEditado = await pedir(base, '/products?texto=editado%20desde%20administraci%C3%B3n');
+    assert.ok(storefrontEditado.contenido.data.elementos.some((product) => product.id === productoId && product.nombre === 'Juego editado desde administración'));
+    assert.equal((await pedir(base, `/products/${productoId}`, { metodo: 'PATCH', token: admin.accessToken, body: { activo: false } })).response.status, 200);
+    const storefrontDesactivado = await pedir(base, '/products?texto=editado%20desde%20administraci%C3%B3n');
+    assert.equal(storefrontDesactivado.contenido.data.elementos.some((product) => product.id === productoId), false);
 
     const malformed = await pedir(base, '/products?limite=no');
     assert.equal(malformed.response.status, 400);
@@ -265,4 +336,5 @@ try {
         const target = `${dbPath}${sufijo}`;
         if (existsSync(target)) rmSync(target);
     }
+    rmSync(uploadsDirectory, { recursive: true, force: true });
 }
