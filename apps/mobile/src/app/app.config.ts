@@ -1,4 +1,4 @@
-import { ApplicationConfig, isDevMode, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { ApplicationConfig, isDevMode, LOCALE_ID, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { provideRouter } from '@angular/router';
 import { provideServiceWorker } from '@angular/service-worker';
@@ -10,6 +10,7 @@ export function createAppConfig(apiBaseUrl: string): ApplicationConfig {
   return {
     providers: [
       provideBrowserGlobalErrorListeners(),
+      { provide: LOCALE_ID, useValue: 'es-MX' },
       provideRouter(routes),
       provideHttpClient(withInterceptors([authInterceptor])),
       provideServiceWorker('ngsw-worker.js', {
