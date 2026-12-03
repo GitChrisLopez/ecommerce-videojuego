@@ -73,6 +73,10 @@ npm --prefix apps/storefront test -- --watch=false
 
 Para actualizar los contratos del frontend desde Swagger, levanta primero la API y ejecuta `npm --prefix apps/storefront run contracts:generate`. El generador lee `http://localhost:3000/docs-json`; puedes cambiar la dirección con `API_OPENAPI_URL`.
 
+## PWA móvil del cliente
+
+La PWA es una tercera aplicación Angular separada, documentada en [apps/mobile](apps/mobile/README.md). Reutiliza la API y cubre catálogo, compra, reseñas, órdenes y biblioteca cifrada. Comparte el puerto de desarrollo `4200` y el único origen CORS de ejemplo con el storefront: detén el storefront antes de iniciar la PWA, o configura un origen permitido distinto en `.env`.
+
 ## Documento PDF
 
 Consulta el [modelo de datos, puntos de entrada REST y permisos por rol](output/pdf/avance-2-modelo-datos-api-roles.pdf). El archivo [.env.example](.env.example) contiene únicamente marcadores de configuración; reemplázalos localmente en .env.
