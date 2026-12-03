@@ -112,7 +112,7 @@ try {
     const database = new PrismaClient({ datasourceUrl: `file:${dbPath.replace(/\\/g, '/')}` });
     try {
         assert.equal(await database.usuario.count(), 2, 'la semilla repetida no duplica usuarios');
-        assert.equal(await database.producto.count(), 4, 'la semilla deja juegos de ejemplo');
+        assert.equal(await database.producto.count(), 12, 'la semilla deja juegos variados para probar el catálogo');
         assert.ok(await database.keyDigital.count() >= 15, 'la semilla deja keys de prueba');
         assert.equal((await database.keyDigital.findUniqueOrThrow({ where: { clave: 'DEMO-AVENTURA-001' } })).estado, 'RETIRADA', 'la semilla repetida no reactiva keys ya vendidas o retiradas');
         const cuenta = await database.usuario.findUniqueOrThrow({ where: { correo: adminEmail } });
