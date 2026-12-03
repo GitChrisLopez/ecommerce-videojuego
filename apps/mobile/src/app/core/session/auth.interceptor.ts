@@ -12,10 +12,11 @@ export const authInterceptor: HttpInterceptorFn = (request, next) => {
   const router = inject(Router);
   const apiBaseUrl = inject(API_BASE_URL).replace(/\/$/, '');
   const isApiRequest = request.url === apiBaseUrl || request.url.startsWith(`${apiBaseUrl}/`);
-  const token = session.validAccessToken();
+  const token = session.accessToken();
+  const validToken = session.validAccessToken();
   const isAuthEntry = /\/auth\/(login|register)(\?|$)/.test(request.url);
-  const outgoing = token && isApiRequest && !isAuthEntry
-    ? request.clone({ setHeaders: { Authorization: `Bearer ${token}` } })
+  const outgoing = validToken && isApiRequest && !isAuthEntry
+    ? request.clone({ setHeaders: { Authorization: `Bearer ${validToken}` } })
     : request;
 
   return next(outgoing).pipe(catchError((error: unknown) => {

@@ -35,6 +35,7 @@ describe('authInterceptor', () => {
   afterEach(() => {
     http.verify();
     session.end();
+    vi.restoreAllMocks();
   });
 
   it('attaches the current bearer token and clears session on an expired credential', () => {
@@ -76,5 +77,24 @@ describe('authInterceptor', () => {
     session.start(credential);
     client.get('https://external.example.test/keys').subscribe();
     expect(http.expectOne('https://external.example.test/keys').request.headers.has('Authorization')).toBe(false);
+  });
+
+  it('clears the session and redirects when the credential expires around a request', () => {
+    const expiresAt = new Date(Date.now() + 60_000).toISOString();
+    session.start({
+      accessToken: 'token-por-expirar',
+      expiresAt,
+      usuario: { id: 'cliente-1', nombre: 'Cliente', correo: 'cliente@example.test', rol: 'CLIENTE' },
+    } as unknown as Credencial);
+    const navigation = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+    client.get('https://api.example.test/orders').subscribe({ error: () => undefined });
+    const request = http.expectOne('https://api.example.test/orders');
+    expect(request.request.headers.get('Authorization')).toBe('Bearer token-por-expirar');
+
+    vi.spyOn(Date, 'now').mockReturnValue(Date.parse(expiresAt) + 1);
+    request.flush({ success: false, error: { code: 'TOKEN_EXPIRADO', message: 'Token expirado' } }, { status: 401, statusText: 'Unauthorized' });
+
+    expect(session.isAuthenticated()).toBe(false);
+    expect(navigation).toHaveBeenCalledWith(['/login'], { queryParams: { returnUrl: '/' } });
   });
 });
