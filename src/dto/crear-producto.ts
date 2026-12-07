@@ -1,11 +1,13 @@
+import type { ClasificacionEdad } from '../dominio/entidades.js';
+
 export interface CrearProductoDto {
     nombre: string;
     descripcion: string;
     precioCentavos: number;
-    stock: number;
     umbralStockBajo: number;
     activo: boolean;
     imagenes: string[];
-    key: string;
-    categoriaId: string;
+    categoriaIds: string[];
+    generoIds: string[];
+    clasificacionEdad: ClasificacionEdad;
 }

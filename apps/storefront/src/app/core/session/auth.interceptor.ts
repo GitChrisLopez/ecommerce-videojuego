@@ -1,0 +1,27 @@
+import { inject } from '@angular/core';
+import { HttpInterceptorFn } from '@angular/common/http';
+import { Router } from '@angular/router';
+import { catchError, throwError } from 'rxjs';
+import { SessionNotice } from './session-notice';
+import { SessionStore } from './session-store';
+
+export const authInterceptor: HttpInterceptorFn = (request, next) => {
+  const session = inject(SessionStore);
+  const notice = inject(SessionNotice);
+  const router = inject(Router);
+  const token = session.accessToken();
+  const isAuthEntry = /\/auth\/(login|register)(\?|$)/.test(request.url);
+  const outgoing = token && !isAuthEntry
+    ? request.clone({ setHeaders: { Authorization: `Bearer ${token}` } })
+    : request;
+
+  return next(outgoing).pipe(catchError((error: unknown) => {
+    if (error && typeof error === 'object' && 'status' in error && error.status === 401 && token && !isAuthEntry) {
+      const returnUrl = router.url;
+      session.end();
+      notice.show('Tu sesión terminó. Inicia sesión para continuar.');
+      void router.navigate(['/login'], { queryParams: { returnUrl } });
+    }
+    return throwError(() => error);
+  }));
+};
