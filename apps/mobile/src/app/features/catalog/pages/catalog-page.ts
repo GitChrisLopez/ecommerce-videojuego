@@ -14,7 +14,7 @@ import { CatalogService } from '../catalog.service';
       <div class="heading-row">
         <div>
           <h1 id="catalog-title">Tienda</h1>
-          <p>Busca tu próximo juego. La key se asigna al aprobar el pago.</p>
+          <p>Busca un título y filtra por categoría, género o precio.</p>
         </div>
         @if (state() === 'ready' || state() === 'empty') {
           <span class="result-count">{{ total() }} {{ total() === 1 ? 'juego' : 'juegos' }}</span>
@@ -22,40 +22,48 @@ import { CatalogService } from '../catalog.service';
       </div>
 
       <form class="filters" [formGroup]="form" (ngSubmit)="applyFilters()">
-        <label class="search-box">
-          <span class="visually-hidden">Buscar juegos</span>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.6" /><path d="m16 16 4.3 4.3" /></svg>
-          <input type="search" formControlName="texto" placeholder="Buscar por nombre" autocomplete="off" />
-        </label>
-        <div class="filter-grid">
-          <div class="field">
-            <label for="category">Categoría</label>
-            <select id="category" formControlName="categoriaId"><option value="">Todas</option>@for (category of categories(); track category.id) { <option [value]="category.id">{{ category.nombre }}</option> }</select>
-          </div>
-          <div class="field">
-            <label for="genre">Género</label>
-            <select id="genre" formControlName="generoId"><option value="">Todos</option>@for (genre of genres(); track genre.id) { <option [value]="genre.id">{{ genre.nombre }}</option> }</select>
-          </div>
-          <div class="field price-field">
-            <label for="min-price">Precio desde</label>
-            <div class="price-input"><span>$</span><input id="min-price" inputmode="decimal" formControlName="precioMinimo" placeholder="0.00" [attr.aria-invalid]="priceError('precioMinimo') ? 'true' : null" [attr.aria-describedby]="priceError('precioMinimo') ? 'min-price-error' : null" /></div>
-            @if (priceError('precioMinimo'); as message) { <small id="min-price-error" class="field-error">{{ message }}</small> }
-          </div>
-          <div class="field price-field">
-            <label for="max-price">Precio hasta</label>
-            <div class="price-input"><span>$</span><input id="max-price" inputmode="decimal" formControlName="precioMaximo" placeholder="Sin límite" [attr.aria-invalid]="priceError('precioMaximo') ? 'true' : null" [attr.aria-describedby]="priceError('precioMaximo') ? 'max-price-error' : null" /></div>
-            @if (priceError('precioMaximo'); as message) { <small id="max-price-error" class="field-error">{{ message }}</small> }
-          </div>
-          <div class="field sort-field">
-            <label for="sort">Ordenar por</label>
-            <select id="sort" formControlName="ordenarPor"><option value="NOMBRE_ASC">Nombre</option><option value="PRECIO_ASC">Menor precio</option><option value="PRECIO_DESC">Mayor precio</option></select>
-          </div>
+        <div class="search-row">
+          <label class="search-box">
+            <span class="visually-hidden">Buscar juegos</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.6" /><path d="m16 16 4.3 4.3" /></svg>
+            <input type="search" formControlName="texto" placeholder="Nombre del juego" autocomplete="off" />
+          </label>
+          <button class="button button-primary search-button" type="submit">Buscar</button>
         </div>
-        <div class="filter-actions">
-          <button class="button button-primary" type="submit">Aplicar</button>
-          <button class="clear-button" type="button" (click)="clearFilters()">Limpiar filtros</button>
-        </div>
-        @if (taxonomyError()) { <p class="taxonomy-warning" role="status">{{ taxonomyError() }}</p> }
+        <details class="advanced-filters">
+          <summary>Filtros y orden@if (activeFilterCount()) { <span>· {{ activeFilterCount() }} {{ activeFilterCount() === 1 ? 'filtro activo' : 'filtros activos' }}</span> }</summary>
+          <div class="filter-content">
+            <div class="filter-grid">
+              <div class="field">
+                <label for="category">Categoría</label>
+                <select id="category" formControlName="categoriaId"><option value="">Todas</option>@for (category of categories(); track category.id) { <option [value]="category.id">{{ category.nombre }}</option> }</select>
+              </div>
+              <div class="field">
+                <label for="genre">Género</label>
+                <select id="genre" formControlName="generoId"><option value="">Todos</option>@for (genre of genres(); track genre.id) { <option [value]="genre.id">{{ genre.nombre }}</option> }</select>
+              </div>
+              <div class="field price-field">
+                <label for="min-price">Precio desde</label>
+                <div class="price-input"><span>$</span><input id="min-price" inputmode="decimal" formControlName="precioMinimo" placeholder="0.00" [attr.aria-invalid]="priceError('precioMinimo') ? 'true' : null" [attr.aria-describedby]="priceError('precioMinimo') ? 'min-price-error' : null" /></div>
+                @if (priceError('precioMinimo'); as message) { <small id="min-price-error" class="field-error">{{ message }}</small> }
+              </div>
+              <div class="field price-field">
+                <label for="max-price">Precio hasta</label>
+                <div class="price-input"><span>$</span><input id="max-price" inputmode="decimal" formControlName="precioMaximo" placeholder="Sin límite" [attr.aria-invalid]="priceError('precioMaximo') ? 'true' : null" [attr.aria-describedby]="priceError('precioMaximo') ? 'max-price-error' : null" /></div>
+                @if (priceError('precioMaximo'); as message) { <small id="max-price-error" class="field-error">{{ message }}</small> }
+              </div>
+              <div class="field sort-field">
+                <label for="sort">Ordenar por</label>
+                <select id="sort" formControlName="ordenarPor"><option value="NOMBRE_ASC">Nombre</option><option value="PRECIO_ASC">Menor precio</option><option value="PRECIO_DESC">Mayor precio</option></select>
+              </div>
+            </div>
+            @if (taxonomyError()) { <p class="taxonomy-warning" role="status">{{ taxonomyError() }}</p> }
+            <div class="filter-actions">
+              <button class="button button-secondary" type="submit">Aplicar filtros</button>
+              <button class="clear-button" type="button" (click)="clearFilters()">Quitar todo</button>
+            </div>
+          </div>
+        </details>
       </form>
 
       @if (state() === 'loading') {
@@ -65,10 +73,10 @@ import { CatalogService } from '../catalog.service';
       } @else if (state() === 'error') {
         <section class="state" role="alert"><h2>No pudimos cargar la tienda</h2><p>{{ errorMessage() }}</p><button class="button button-primary" type="button" (click)="loadProducts()">Volver a intentar</button></section>
       } @else if (state() === 'empty') {
-        <section class="state"><h2>{{ hasFilters() ? 'No encontramos juegos con esos filtros' : 'Todavía no hay juegos disponibles' }}</h2><p>{{ hasFilters() ? 'Prueba otra búsqueda o quita algún filtro.' : 'Vuelve a revisar más tarde.' }}</p>@if (hasFilters()) { <button class="button button-secondary" type="button" (click)="clearFilters()">Quitar filtros</button> }</section>
+        <section class="state"><h2>{{ hasFilters() ? 'Sin resultados para esta búsqueda' : 'No hay juegos disponibles ahora' }}</h2><p>{{ hasFilters() ? 'Quita un filtro o amplía el rango de precio para ver más juegos.' : 'Cuando haya juegos activos con keys disponibles, aparecerán aquí.' }}</p>@if (hasFilters()) { <button class="button button-secondary" type="button" (click)="clearFilters()">Quitar filtros</button> }</section>
       } @else {
         <div class="product-list">
-          @for (product of products(); track product.id) { <mobile-product-card [product]="product" /> }
+          @for (product of products(); track product.id) { <mobile-product-card [product]="product" [genre]="primaryGenre(product)" /> }
         </div>
         @if (pageCount() > 1) {
           <nav class="pagination" aria-label="Páginas del catálogo">
@@ -87,12 +95,19 @@ import { CatalogService } from '../catalog.service';
     .heading-row p { max-width: 34rem; margin: .35rem 0 0; color: var(--muted); font-size: .9rem; line-height: 1.5; }
     .result-count { flex: 0 0 auto; padding-bottom: .18rem; color: var(--muted); font-size: .75rem; font-variant-numeric: tabular-nums; }
     .filters { padding: .85rem; border: 1px solid var(--line); border-radius: .95rem; background: var(--surface); }
+    .search-row { display: flex; gap: .55rem; }
     .search-box { display: flex; min-height: 2.85rem; align-items: center; gap: .6rem; padding: 0 .8rem; border: 1px solid var(--line-strong); border-radius: .65rem; background: var(--surface-soft); }
+    .search-row .search-box { flex: 1; min-width: 0; }
+    .search-button { min-width: 5.4rem; }
     .search-box svg { width: 1.2rem; height: 1.2rem; flex: 0 0 auto; fill: none; stroke: var(--muted); stroke-linecap: round; stroke-width: 1.8; }
     .search-box input { width: 100%; min-width: 0; border: 0; outline: none; background: transparent; color: var(--ink); }
     .search-box:focus-within { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
     .search-box input:focus-visible { outline: none; }
     .filter-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; margin-top: .8rem; }
+    .advanced-filters { margin-top: .65rem; }
+    .advanced-filters summary { display: flex; min-height: 2.5rem; align-items: center; gap: .35rem; color: var(--muted-ink); font-size: .78rem; font-weight: 700; cursor: pointer; }
+    .advanced-filters summary span { color: var(--accent); }
+    .filter-content { padding-top: .1rem; }
     .field { display: grid; min-width: 0; align-content: start; gap: .32rem; }
     .field label { color: var(--muted-ink); font-size: .73rem; font-weight: 700; }
     select, .price-input { width: 100%; min-height: 2.55rem; border: 1px solid var(--line-strong); border-radius: .58rem; background: #fff; color: var(--ink); }
@@ -105,7 +120,7 @@ import { CatalogService } from '../catalog.service';
     [aria-invalid="true"] { border-color: var(--danger); }
     .sort-field { grid-column: 1 / -1; }
     .filter-actions { display: flex; align-items: center; gap: .8rem; margin-top: .8rem; }
-    .filter-actions .button { min-height: 2.55rem; flex: 1; }
+    .filter-actions .button { min-height: 2.55rem; }
     .clear-button { padding: .55rem .25rem; border: 0; background: transparent; color: var(--muted-ink); font-size: .78rem; font-weight: 700; cursor: pointer; }
     .clear-button:hover { color: var(--accent); text-decoration: underline; text-underline-offset: .2em; }
     .taxonomy-warning { margin: .65rem 0 0; color: #805600; font-size: .78rem; }
@@ -122,7 +137,7 @@ import { CatalogService } from '../catalog.service';
     .skeleton-row i { height: .7rem; }
     .skeleton-row i:last-child { width: 45%; }
     @keyframes breathe { to { opacity: .5; } }
-    @media (min-width: 760px) { .catalog-page { gap: 1.1rem; } .filter-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } .sort-field { grid-column: auto; } .filter-actions { justify-content: start; } .filter-actions .button { flex: 0 0 auto; min-width: 9rem; } .product-list { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; gap: .8rem; } }
+    @media (min-width: 760px) { .catalog-page { gap: 1.1rem; } .filter-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } .sort-field { grid-column: auto; } .filter-actions { justify-content: start; } .filter-actions .button { min-width: 9rem; } .product-list { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; gap: .8rem; } }
     @media (prefers-reduced-motion: reduce) { .skeleton-row > span, .skeleton-row i { animation: none; } }
   `],
 })
@@ -172,7 +187,17 @@ export class CatalogPage implements OnInit {
 
   protected hasFilters(): boolean {
     const value = this.form.getRawValue();
-    return Boolean(value.texto || value.categoriaId || value.generoId || value.precioMinimo || value.precioMaximo);
+    return Boolean(value.texto || value.categoriaId || value.generoId || value.precioMinimo || value.precioMaximo || value.ordenarPor !== 'NOMBRE_ASC');
+  }
+
+  protected activeFilterCount(): number {
+    const value = this.form.getRawValue();
+    return [value.categoriaId, value.generoId, value.precioMinimo, value.precioMaximo, value.ordenarPor !== 'NOMBRE_ASC' ? value.ordenarPor : ''].filter(Boolean).length;
+  }
+
+  protected primaryGenre(product: Producto): string {
+    const genreId = product.generoIds[0];
+    return this.genres().find((genre) => genre.id === genreId)?.nombre ?? '';
   }
 
   protected priceError(field: 'precioMinimo' | 'precioMaximo'): string {
