@@ -41,6 +41,18 @@ export class ProductsController {
         return this.catalog.catalogoAdministrativo();
     }
 
+    @Get('admin/:id')
+    @UseGuards(AuthGuard, RolesGuard)
+    @Roles('ADMINISTRADOR')
+    @ApiBearerAuth()
+    @ApiSuccessResponse(ApiProductoDto)
+    @ApiFailureResponse(401)
+    @ApiFailureResponse(403)
+    @ApiFailureResponse(404)
+    detalleAdministrativo(@Param('id') id: string) {
+        return this.catalog.detalleAdministrativo(id);
+    }
+
     @Get(':id')
     @ApiSuccessResponse(ApiProductoDto)
     @ApiFailureResponse(404)

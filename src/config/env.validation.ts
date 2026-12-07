@@ -5,6 +5,8 @@ export interface AppEnvironment extends Record<string, unknown> {
     JWT_SECRET: string;
     JWT_EXPIRES_IN: string;
     FRONTEND_ORIGIN: string;
+    FRONTEND_ORIGINS: string[];
+    UPLOADS_DIR: string;
     SEED_ADMIN_NAME: string;
     SEED_ADMIN_EMAIL: string;
     SEED_ADMIN_PASSWORD: string;
@@ -41,16 +43,21 @@ export function validateEnvironment(values: Record<string, unknown>): AppEnviron
         throw new Error('JWT_SECRET debe tener al menos 32 bytes.');
     }
 
-    const frontendOrigin = requiredText(values, 'FRONTEND_ORIGIN');
-    let parsedOrigin: URL;
-    try {
-        parsedOrigin = new URL(frontendOrigin);
-    } catch {
-        throw new Error('FRONTEND_ORIGIN debe ser un origen HTTP o HTTPS válido.');
-    }
-    if (!['http:', 'https:'].includes(parsedOrigin.protocol)
-        || parsedOrigin.origin !== frontendOrigin.replace(/\/$/, '')) {
-        throw new Error('FRONTEND_ORIGIN debe contener un solo origen HTTP o HTTPS, sin ruta ni comodines.');
+    const originsRaw = typeof values.FRONTEND_ORIGINS === 'string' && values.FRONTEND_ORIGINS.trim()
+        ? values.FRONTEND_ORIGINS
+        : requiredText(values, 'FRONTEND_ORIGIN');
+    const frontendOrigins = originsRaw.split(',').map((origin) => origin.trim()).filter(Boolean);
+    if (frontendOrigins.length === 0) throw new Error('Configura al menos un origen web permitido.');
+    for (const origin of frontendOrigins) {
+        let parsedOrigin: URL;
+        try {
+            parsedOrigin = new URL(origin);
+        } catch {
+            throw new Error(`El origen permitido ${origin} no es una URL HTTP o HTTPS válida.`);
+        }
+        if (!['http:', 'https:'].includes(parsedOrigin.protocol) || parsedOrigin.origin !== origin) {
+            throw new Error(`El origen permitido ${origin} debe contener solo protocolo y host, sin ruta ni comodines.`);
+        }
     }
 
     const adminEmail = requiredText(values, 'SEED_ADMIN_EMAIL');
@@ -72,7 +79,11 @@ export function validateEnvironment(values: Record<string, unknown>): AppEnviron
         PERSISTENCE_ADAPTER: persistenceAdapter,
         JWT_SECRET: jwtSecret,
         JWT_EXPIRES_IN: requiredText(values, 'JWT_EXPIRES_IN'),
-        FRONTEND_ORIGIN: parsedOrigin.origin,
+        FRONTEND_ORIGIN: frontendOrigins[0]!,
+        FRONTEND_ORIGINS: [...new Set(frontendOrigins)],
+        UPLOADS_DIR: typeof values.UPLOADS_DIR === 'string' && values.UPLOADS_DIR.trim()
+            ? values.UPLOADS_DIR.trim()
+            : 'uploads',
         SEED_ADMIN_NAME: requiredText(values, 'SEED_ADMIN_NAME'),
         SEED_ADMIN_EMAIL: adminEmail,
         SEED_ADMIN_PASSWORD: adminPassword,

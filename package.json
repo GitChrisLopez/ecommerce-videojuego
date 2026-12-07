@@ -2,6 +2,7 @@
   "devDependencies": {
     "@nestjs/cli": "^12.0.8",
     "@types/jsonwebtoken": "^9.0.10",
+    "@types/multer": "^2.3.0",
     "@types/node": "^26.6.2",
     "prisma": "^6.19.3",
     "tsx": "^4.23.15",
@@ -49,6 +50,7 @@
     "class-validator": "^0.15.1",
     "dotenv": "^18.0.8",
     "jsonwebtoken": "^9.0.3",
+    "multer": "^2.5.0",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2"
   },
