@@ -7,10 +7,11 @@ import type { Categoria, CrearResena, Genero, Producto, Resena } from '../../../
 import { SessionStore } from '../../../core/session/session-store';
 import { CartService } from '../../cart/cart.service';
 import { ProductDetailService } from '../product-detail.service';
+import { GameCover } from '../../../shared/components/game-cover';
 
 @Component({
   selector: 'mobile-product-detail-page',
-  imports: [DatePipe, ReactiveFormsModule, RouterLink],
+  imports: [DatePipe, ReactiveFormsModule, RouterLink, GameCover],
   template: `
     @if (state() === 'loading') {
       <section class="state loading" aria-busy="true"><span class="spinner" aria-hidden="true"></span><p>Cargando el juego…</p></section>
@@ -22,15 +23,11 @@ import { ProductDetailService } from '../product-detail.service';
       <a class="back-link" routerLink="/tienda">Volver a la tienda</a>
       <section class="product-detail" aria-labelledby="product-title">
         <div class="gallery">
-          @if (selectedImage() && !imageFailed()) {
-            <img class="main-image" [src]="selectedImage()" [alt]="'Portada de ' + game.nombre" (error)="imageFailed.set(true)" />
-          } @else {
-            <div class="image-fallback" aria-label="Imagen no disponible">{{ game.nombre.slice(0, 1) }}</div>
-          }
+          <mobile-game-cover class="detail-cover" [title]="game.nombre" [source]="selectedImage()" [genre]="genreName(game.generoIds[0] ?? '')" variant="detail" />
           @if (game.imagenes.length > 1) {
             <div class="thumbnails" aria-label="Imágenes del juego">
               @for (image of game.imagenes; track image) {
-                <button type="button" [class.selected]="selectedImage() === image" [attr.aria-label]="'Ver otra imagen de ' + game.nombre" (click)="selectedImage.set(image); imageFailed.set(false)"><img [src]="image" alt="" loading="lazy" /></button>
+                <button type="button" [class.selected]="selectedImage() === image" [attr.aria-label]="'Ver otra imagen de ' + game.nombre" (click)="selectedImage.set(image)"><mobile-game-cover class="thumbnail-cover" [title]="game.nombre" [source]="image" [genre]="genreName(game.generoIds[0] ?? '')" variant="thumbnail" /></button>
               }
             </div>
           }
@@ -90,12 +87,11 @@ import { ProductDetailService } from '../product-detail.service';
     .back-link:hover { color: var(--accent); text-decoration: underline; text-underline-offset: .2em; }
     .product-detail { display: grid; gap: 1.15rem; }
     .gallery { min-width: 0; }
-    .main-image, .image-fallback { display: block; width: 100%; aspect-ratio: 16/10; border-radius: 1rem; background: #e7e8ef; object-fit: cover; }
-    .image-fallback { display: grid; place-items: center; color: var(--accent); font-size: 4rem; font-weight: 800; }
+    .gallery mobile-game-cover { width: 100%; }
     .thumbnails { display: flex; gap: .5rem; overflow-x: auto; margin-top: .55rem; }
     .thumbnails button { width: 4.4rem; flex: 0 0 auto; padding: .18rem; border: 1px solid var(--line); border-radius: .55rem; background: #fff; cursor: pointer; }
     .thumbnails button.selected { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
-    .thumbnails img { display: block; width: 100%; aspect-ratio: 4/3; border-radius: .38rem; object-fit: cover; }
+    .thumbnails mobile-game-cover { display: block; width: 100%; }
     .product-info { display: grid; align-content: start; gap: .7rem; }
     .rating { margin: 0; color: var(--muted); font-size: .75rem; font-weight: 700; }
     h1 { margin: 0; font-size: clamp(1.8rem, 7vw, 2.5rem); letter-spacing: -.045em; line-height: 1.08; }
@@ -157,7 +153,6 @@ export class ProductDetailPage implements OnInit {
   protected readonly genres = signal<Genero[]>([]);
   protected readonly reviews = signal<Resena[]>([]);
   protected readonly selectedImage = signal('');
-  protected readonly imageFailed = signal(false);
   protected readonly errorMessage = signal('');
   protected readonly reviewError = signal('');
   protected readonly reviewMessage = signal('');
