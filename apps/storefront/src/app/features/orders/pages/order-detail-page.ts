@@ -9,13 +9,13 @@ import { OrdersService } from '../orders.service';
   imports: [RouterLink],
   template: `
     <section class="detail-page" aria-labelledby="order-title">
-      <a class="back-link" routerLink="/cuenta/pedidos">← Volver a mis pedidos</a>
+      <a class="back-link" routerLink="/cuenta/pedidos">Mis pedidos</a>
       @if (state() === 'loading') {
         <div class="state-panel" role="status" aria-live="polite"><span class="loader"></span><p>Cargando el detalle del pedido…</p></div>
       } @else if (state() === 'error') {
-        <section class="state-panel" role="alert"><span class="state-icon">!</span><h1>No pudimos mostrar este pedido</h1><p>{{ errorMessage() }}</p><a class="button button-secondary" routerLink="/cuenta/pedidos">Volver a mis pedidos</a></section>
+        <section class="state-panel" role="alert"><h1>No se pudo cargar el pedido</h1><p>{{ errorMessage() }}</p><a class="button button-secondary" routerLink="/cuenta/pedidos">Volver a mis pedidos</a></section>
       } @else if (order(); as currentOrder) {
-        <header class="order-heading"><p class="eyebrow">DETALLE DE COMPRA</p><div class="title-row"><div><h1 id="order-title">{{ currentOrder.numero }}</h1><p>{{ formatDate(currentOrder.fecha) }}</p></div><span class="status" [class]="'status ' + currentOrder.estado.toLowerCase()">{{ statusLabel(currentOrder.estado) }}</span></div></header>
+        <header class="order-heading"><div class="title-row"><div><h1 id="order-title">Pedido {{ currentOrder.numero }}</h1><p>{{ formatDate(currentOrder.fecha) }}</p></div><span class="status" [class]="'status ' + currentOrder.estado.toLowerCase()">{{ statusLabel(currentOrder.estado) }}</span></div></header>
         <div class="detail-layout">
           <section class="products-card" aria-labelledby="products-title"><h2 id="products-title">Juegos de esta orden</h2>
             @for (item of currentOrder.detalles; track item.productoId) {
@@ -23,7 +23,7 @@ import { OrdersService } from '../orders.service';
             }
             <div class="order-total"><span>Total pagado</span><strong>{{ price(currentOrder.totalCentavos) }}</strong></div>
           </section>
-          <aside class="keys-card" aria-labelledby="keys-title"><p class="eyebrow">ENTREGA DIGITAL</p><h2 id="keys-title">Tus keys</h2>
+          <aside class="keys-card" aria-labelledby="keys-title"><h2 id="keys-title">Keys</h2>
             @if (currentOrder.estado === 'COMPLETADA' && currentOrder.keys.length) {
               <p class="keys-intro">Copia las keys para activar tus juegos. También puedes volver a esta pantalla desde Mis pedidos.</p>
               <div class="key-list">@for (key of currentOrder.keys; track key.id) { <div class="key-item"><strong>{{ productName(currentOrder, key.productoId) }}</strong><code>{{ key.clave }}</code></div> }</div>
@@ -42,7 +42,7 @@ import { OrdersService } from '../orders.service';
     .back-link { display: inline-block; margin-bottom: 1.3rem; color: var(--muted); font-size: .84rem; font-weight: 700; text-decoration: none; }
     .order-heading { margin-bottom: 1.35rem; }
     .title-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
-    .title-row h1 { margin: .3rem 0; font-size: clamp(1.8rem, 4vw, 2.65rem); letter-spacing: -.045em; }
+    .title-row h1 { margin: 0 0 .35rem; font-size: 1.9rem; letter-spacing: -.03em; }
     .title-row p { margin: 0; color: var(--muted); font-size: .84rem; }
     .status { padding: .36rem .6rem; border-radius: 99px; font-size: .74rem; font-weight: 800; white-space: nowrap; }
     .completada { background: #e8f7ed; color: #24613e; }
@@ -65,13 +65,13 @@ import { OrdersService } from '../orders.service';
     .key-item strong { font-size: .82rem; }
     .key-item code { overflow-wrap: anywhere; color: var(--ink); font-size: .82rem; }
     .notice { margin: 0 0 1rem; color: var(--muted); font-size: .85rem; line-height: 1.55; }
-    .state-panel { min-height: 20rem; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2rem; border: 1px dashed var(--line-strong); border-radius: var(--radius-lg); text-align: center; }
+    .state-panel { min-height: 16rem; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2rem 1rem; text-align: center; }
+    .state-panel h1 { margin: 0 0 .35rem; font-size: 1.75rem; }
     .state-panel p { max-width: 27rem; color: var(--muted); line-height: 1.55; }
-    .state-icon { display: grid; width: 2.7rem; aspect-ratio: 1; place-items: center; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-size: 1.25rem; }
     .loader { width: 2rem; aspect-ratio: 1; border: 3px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
     @media (max-width: 740px) { .detail-layout { grid-template-columns: 1fr; } }
-    @media (max-width: 450px) { .title-row { align-items: flex-start; flex-direction: column; } }
+    @media (max-width: 450px) { .title-row { align-items: flex-start; flex-direction: column; } .title-row h1 { font-size: 1.65rem; } }
     @media (prefers-reduced-motion: reduce) { .loader { animation: none; } }
   `],
 })

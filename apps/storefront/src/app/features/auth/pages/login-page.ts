@@ -12,9 +12,8 @@ import { mensajeAmigable } from '../../../core/api/api-client.service';
   template: `
     <section class="auth-wrap" aria-labelledby="login-title">
       <div class="auth-card">
-        <p class="eyebrow">BIENVENIDO DE VUELTA</p>
         <h1 id="login-title">Inicia sesión</h1>
-        <p class="intro">Entra a tu cuenta para retomar el carrito y consultar tus juegos.</p>
+        <p class="intro">Usa tu correo y contraseña para entrar.</p>
         @if (errorMessage()) {
           <div class="form-alert" role="alert">{{ errorMessage() }}</div>
         }
@@ -35,17 +34,11 @@ import { mensajeAmigable } from '../../../core/api/api-client.service';
         </form>
         <p class="switch">¿Aún no tienes cuenta? <a routerLink="/registro">Crear una cuenta</a></p>
       </div>
-      <aside class="auth-aside" aria-label="Ventajas de tu cuenta">
-        <span class="aside-icon" aria-hidden="true">✦</span>
-        <h2>Tu colección, en un solo lugar.</h2>
-        <p>Guarda tus juegos en el carrito, sigue tus pedidos y accede a las keys de tus compras.</p>
-      </aside>
     </section>
   `,
   styles: [`
-    .auth-wrap { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(17rem, .9fr); max-width: 58rem; margin: 3rem auto 5rem; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow-soft); }
-    .auth-card { padding: clamp(1.5rem, 5vw, 3rem); }
-    h1 { margin: .5rem 0 .6rem; font-size: clamp(2rem, 5vw, 2.65rem); letter-spacing: -.045em; }
+    .auth-wrap { max-width: 34rem; margin: 3rem auto 5rem; padding: clamp(1.4rem, 5vw, 2.2rem); border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); }
+    h1 { margin: 0 0 .5rem; font-size: 2rem; letter-spacing: -.03em; }
     .intro { margin: 0 0 1.7rem; color: var(--muted); line-height: 1.55; }
     .field { display: grid; gap: .45rem; margin-bottom: 1.1rem; }
     label { color: var(--muted-ink); font-size: .9rem; font-weight: 700; }
@@ -56,11 +49,7 @@ import { mensajeAmigable } from '../../../core/api/api-client.service';
     .submit { width: 100%; margin-top: .35rem; }
     .switch { margin: 1.2rem 0 0; color: var(--muted); font-size: .9rem; text-align: center; }
     .switch a { font-weight: 700; }
-    .auth-aside { display: flex; flex-direction: column; justify-content: center; padding: 2.3rem; background: var(--accent-soft); }
-    .aside-icon { display: grid; width: 2.6rem; aspect-ratio: 1; place-items: center; border-radius: .8rem; background: #fff; color: var(--accent); font-size: 1.25rem; }
-    .auth-aside h2 { max-width: 14rem; margin: 1.2rem 0 .65rem; font-size: 1.6rem; letter-spacing: -.035em; }
-    .auth-aside p { max-width: 18rem; margin: 0; color: #555981; line-height: 1.65; }
-    @media (max-width: 700px) { .auth-wrap { grid-template-columns: 1fr; margin: 1.5rem auto 3rem; } .auth-aside { padding: 1.5rem; } .auth-aside h2 { max-width: none; } }
+    @media (max-width: 700px) { .auth-wrap { margin: 1.5rem auto 3rem; } }
   `],
 })
 export class LoginPage {

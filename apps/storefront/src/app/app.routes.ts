@@ -1,6 +1,5 @@
 import { Routes } from '@angular/router';
 import { NotFoundPage } from './shared/pages/not-found-page';
-import { PlaceholderPage } from './shared/pages/placeholder-page';
 import { authGuard } from './core/session/auth.guard';
 import { LoginPage } from './features/auth/pages/login-page';
 import { RegisterPage } from './features/auth/pages/register-page';

@@ -17,9 +17,8 @@ function samePassword(control: AbstractControl): ValidationErrors | null {
   template: `
     <section class="register-wrap" aria-labelledby="register-title">
       <div class="register-heading">
-        <p class="eyebrow">CREA TU CUENTA</p>
-        <h1 id="register-title">Empieza tu colección</h1>
-        <p>Regístrate para conservar tu carrito y tener tus compras siempre a mano.</p>
+        <h1 id="register-title">Crear cuenta</h1>
+        <p>Regístrate para guardar tu carrito y consultar tus pedidos.</p>
       </div>
       @if (errorMessage()) { <div class="form-alert" role="alert">{{ errorMessage() }}</div> }
       <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
@@ -58,10 +57,10 @@ function samePassword(control: AbstractControl): ValidationErrors | null {
     </section>
   `,
   styles: [`
-    .register-wrap { max-width: 47rem; margin: 2.5rem auto 5rem; padding: clamp(1.5rem, 5vw, 3rem); border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); box-shadow: var(--shadow-soft); }
-    .register-heading { max-width: 35rem; margin-bottom: 1.8rem; }
-    h1 { margin: .5rem 0 .6rem; font-size: clamp(2rem, 5vw, 2.7rem); letter-spacing: -.045em; }
-    .register-heading p:not(.eyebrow) { margin: 0; color: var(--muted); line-height: 1.6; }
+    .register-wrap { max-width: 43rem; margin: 2.5rem auto 5rem; padding: clamp(1.4rem, 5vw, 2.2rem); border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); }
+    .register-heading { max-width: 35rem; margin-bottom: 1.5rem; }
+    h1 { margin: 0 0 .5rem; font-size: 2rem; letter-spacing: -.03em; }
+    .register-heading p { margin: 0; color: var(--muted); line-height: 1.6; }
     .field-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 1rem; }
     .field { display: grid; gap: .45rem; margin-bottom: 1rem; }
     label { color: var(--muted-ink); font-size: .9rem; font-weight: 700; }

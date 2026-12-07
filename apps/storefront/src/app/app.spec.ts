@@ -23,6 +23,6 @@ describe('App', () => {
     await fixture.whenStable();
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.textContent).toContain('Catálogo');
-    expect(compiled.textContent).toContain('GAMESTORE');
+    expect(compiled.textContent).toContain('Videojuegos');
   });
 });

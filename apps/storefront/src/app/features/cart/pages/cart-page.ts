@@ -11,21 +11,20 @@ type CarritoLinea = Carrito['items'][number];
   imports: [RouterLink],
   template: `
     <section class="cart-page" aria-labelledby="cart-title">
-      <a class="back-link" routerLink="/">← Seguir explorando</a>
-      <div class="heading"><div><p class="eyebrow">TU SELECCIÓN</p><h1 id="cart-title">Carrito de compras</h1><p>Revisa tus juegos y cantidades antes de completar el pago.</p></div></div>
+      <a class="back-link" routerLink="/">Catálogo</a>
+      <div class="heading"><h1 id="cart-title">Carrito</h1><p>Actualiza las cantidades antes de pagar.</p></div>
 
       @if (state() === 'loading') {
         <div class="state-panel" role="status" aria-live="polite"><span class="loader"></span><p>Cargando tu carrito…</p></div>
       } @else if (state() === 'error') {
-        <section class="state-panel" role="alert"><span class="state-icon">!</span><h2>No pudimos cargar tu carrito</h2><p>{{ errorMessage() }}</p><button class="button button-primary" type="button" (click)="loadCart()">Intentar de nuevo</button></section>
+        <section class="state-panel" role="alert"><h2>No se pudo cargar el carrito</h2><p>{{ errorMessage() }}</p><button class="button button-primary" type="button" (click)="loadCart()">Volver a cargar</button></section>
       } @else if (cart()?.items?.length === 0) {
-        <section class="state-panel empty"><span class="state-icon">▱</span><h2>Tu carrito está vacío</h2><p>Explora el catálogo y agrega los juegos que quieres jugar.</p><a class="button button-primary" routerLink="/">Explorar juegos</a></section>
+        <section class="state-panel empty"><h2>Tu carrito está vacío</h2><p>Agrega juegos desde el catálogo.</p><a class="button button-primary" routerLink="/">Ver catálogo</a></section>
       } @else if (cart(); as currentCart) {
         <div class="cart-layout">
           <div class="item-list" aria-label="Juegos en tu carrito">
             @for (item of currentCart.items; track item.productoId) {
               <article class="cart-item">
-                <div class="item-icon" aria-hidden="true">G</div>
                 <div class="item-content">
                   <a class="item-name" [routerLink]="['/juegos', item.productoId]">{{ item.nombre }}</a>
                   <span class="unit-price">{{ price(item.precioCentavos) }} por key</span>
@@ -43,10 +42,10 @@ type CarritoLinea = Carrito['items'][number];
           </div>
 
           <aside class="summary" aria-labelledby="summary-title">
-            <p class="eyebrow">RESUMEN</p><h2 id="summary-title">Tu compra</h2>
-            <div class="summary-row"><span>{{ currentCart.items.length }} {{ currentCart.items.length === 1 ? 'juego' : 'juegos' }}</span><strong>{{ price(currentCart.subtotalCentavos) }}</strong></div>
+            <h2 id="summary-title">Resumen</h2>
+            <div class="summary-row"><span>Productos</span><strong>{{ currentCart.items.length }}</strong></div>
             <div class="summary-row total"><span>Subtotal</span><strong>{{ price(currentCart.subtotalCentavos) }}</strong></div>
-            <p class="digital-note">Todos los productos son digitales. Las keys se asignan después de aprobar el pago simulado.</p>
+            <p class="digital-note">Las keys se asignan cuando se aprueba el pago simulado.</p>
             @if (errorMessage()) { <p class="form-alert" role="alert">{{ errorMessage() }}</p> }
             <a class="button button-primary checkout-button" routerLink="/checkout" [class.disabled-link]="!canCheckout()" [attr.aria-disabled]="canCheckout() ? null : 'true'" (click)="preventInvalidCheckout($event)">Continuar al pago</a>
           </aside>
@@ -58,13 +57,12 @@ type CarritoLinea = Carrito['items'][number];
     .cart-page { padding: 1.8rem 0 4rem; }
     .back-link { display: inline-block; margin-bottom: 1.3rem; color: var(--muted); font-size: .84rem; font-weight: 700; text-decoration: none; }
     .back-link:hover { color: var(--accent); }
-    .heading { margin-bottom: 1.45rem; }
-    .heading h1 { margin: .35rem 0 .3rem; font-size: clamp(2rem, 4vw, 2.8rem); letter-spacing: -.05em; }
-    .heading p:not(.eyebrow) { margin: 0; color: var(--muted); line-height: 1.55; }
+    .heading { margin-bottom: 1.4rem; }
+    .heading h1 { margin: 0 0 .35rem; font-size: 2.25rem; letter-spacing: -.03em; }
+    .heading p { margin: 0; color: var(--muted); line-height: 1.55; }
     .cart-layout { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(17rem, .8fr); align-items: start; gap: 1.25rem; }
     .item-list { display: grid; gap: .8rem; }
-    .cart-item { display: grid; grid-template-columns: 3.5rem minmax(0, 1fr) auto; align-items: start; gap: 1rem; padding: 1.1rem; border: 1px solid var(--line); border-radius: var(--radius-lg); background: #fff; }
-    .item-icon { display: grid; width: 3.5rem; aspect-ratio: 1; place-items: center; border-radius: .9rem; background: var(--accent-soft); color: var(--accent); font-weight: 900; }
+    .cart-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 1rem; padding: 1.1rem; border: 1px solid var(--line); border-radius: var(--radius-lg); background: #fff; }
     .item-content { min-width: 0; }
     .item-name { color: var(--ink); font-size: 1rem; font-weight: 800; text-decoration: none; }
     .item-name:hover { color: var(--accent); }
@@ -78,8 +76,8 @@ type CarritoLinea = Carrito['items'][number];
     .stock-warning, .field-error { margin: .6rem 0 0; font-size: .79rem; line-height: 1.45; }
     .stock-warning { color: #855a09; }
     .field-error { color: var(--danger); }
-    .summary { position: sticky; top: 5.5rem; padding: 1.2rem; border: 1px solid var(--line); border-radius: var(--radius-lg); background: #fff; box-shadow: 0 8px 25px rgb(24 30 52 / 4%); }
-    .summary h2 { margin: .25rem 0 1.15rem; font-size: 1.2rem; }
+    .summary { position: sticky; top: 5.5rem; padding: 1.2rem; border: 1px solid var(--line); border-radius: var(--radius-lg); background: #fff; }
+    .summary h2 { margin: 0 0 1rem; font-size: 1.1rem; }
     .summary-row { display: flex; justify-content: space-between; gap: 1rem; color: var(--muted); font-size: .87rem; }
     .summary-row strong { color: var(--ink); }
     .summary-row.total { margin-top: .9rem; padding-top: .9rem; border-top: 1px solid var(--line); color: var(--ink); font-size: 1rem; font-weight: 800; }
@@ -87,14 +85,13 @@ type CarritoLinea = Carrito['items'][number];
     .checkout-button { width: 100%; }
     .disabled-link { opacity: .5; pointer-events: auto; }
     .form-alert { padding: .7rem; border-radius: .6rem; background: #fff3f3; color: #842e2e; font-size: .82rem; }
-    .state-panel { min-height: 20rem; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2rem; border: 1px dashed var(--line-strong); border-radius: var(--radius-lg); background: rgb(255 255 255 / 65%); text-align: center; }
-    .state-panel h2 { margin: .9rem 0 .35rem; }
+    .state-panel { min-height: 16rem; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 2rem 1rem; text-align: center; }
+    .state-panel h2 { margin: 0 0 .35rem; }
     .state-panel p { max-width: 28rem; margin: 0 0 1rem; color: var(--muted); line-height: 1.55; }
-    .state-icon { display: grid; width: 2.7rem; aspect-ratio: 1; place-items: center; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-size: 1.25rem; font-weight: 800; }
     .loader { width: 2rem; aspect-ratio: 1; border: 3px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
     @media (max-width: 700px) { .cart-layout { grid-template-columns: 1fr; } .summary { position: static; } }
-    @media (max-width: 460px) { .cart-item { grid-template-columns: 2.8rem minmax(0, 1fr); gap: .75rem; padding: .9rem; } .item-icon { width: 2.8rem; } .line-total { grid-column: 2; } .item-actions { flex-wrap: wrap; } }
+    @media (max-width: 460px) { .cart-item { grid-template-columns: minmax(0, 1fr) auto; gap: .65rem; padding: .9rem; } .line-total { grid-column: 2; } .item-actions { flex-wrap: wrap; } .heading h1 { font-size: 1.9rem; } }
     @media (prefers-reduced-motion: reduce) { .loader { animation: none; } }
   `],
 })

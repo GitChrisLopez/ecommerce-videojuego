@@ -12,23 +12,20 @@ import { CatalogService } from '../catalog.service';
   template: `
     <section class="catalog-intro">
       <div>
-        <p class="eyebrow">TU PRÓXIMA AVENTURA EMPIEZA AQUÍ</p>
-        <h1>Juega algo nuevo.</h1>
-        <p>Explora juegos digitales, encuentra tu favorito y recibe tu key al completar la compra.</p>
+        <h1>Catálogo de videojuegos</h1>
+        <p>Busca por título o usa los filtros de categoría, género y precio.</p>
       </div>
-      <div class="intro-note"><span aria-hidden="true">✦</span><div><strong>Compra digital</strong><small>Keys disponibles al instante</small></div></div>
     </section>
 
     <section class="catalog-section" aria-labelledby="catalog-title">
       <div class="section-heading">
-        <div><p class="eyebrow">CATÁLOGO</p><h2 id="catalog-title">Encuentra tu juego</h2></div>
+        <h2 id="catalog-title">Juegos disponibles</h2>
         @if (state() === 'ready' || state() === 'empty') { <span class="result-count">{{ total() }} {{ total() === 1 ? 'juego' : 'juegos' }}</span> }
       </div>
 
       <form class="filter-panel" [formGroup]="form" (ngSubmit)="applyFilters()">
         <div class="search-field">
           <label class="visually-hidden" for="search">Buscar por nombre</label>
-          <span aria-hidden="true">⌕</span>
           <input id="search" formControlName="texto" placeholder="Buscar juegos por nombre" autocomplete="off" />
         </div>
         <div class="filter-row">
@@ -48,39 +45,34 @@ import { CatalogService } from '../catalog.service';
           @for (item of skeletons; track item) { <div class="skeleton-card"><div class="skeleton-cover"></div><div class="skeleton-line"></div><div class="skeleton-line short"></div></div> }
         </div>
       } @else if (state() === 'error') {
-        <section class="state-card" role="alert"><span class="state-icon">!</span><h3>No pudimos cargar el catálogo</h3><p>{{ errorMessage() }}</p><button class="button button-primary" type="button" (click)="loadProducts()">Intentar de nuevo</button></section>
+        <section class="state-card" role="alert"><h3>No se pudo cargar el catálogo</h3><p>{{ errorMessage() }}</p><button class="button button-primary" type="button" (click)="loadProducts()">Volver a cargar</button></section>
       } @else if (state() === 'empty') {
-        <section class="state-card"><span class="state-icon">⌕</span><h3>{{ hasFilters() ? 'No encontramos juegos con esos filtros' : 'Aún no hay juegos disponibles' }}</h3><p>{{ hasFilters() ? 'Prueba cambiar la búsqueda o quitar algún filtro.' : 'Vuelve pronto para descubrir nuevos juegos.' }}</p>@if (hasFilters()) { <button class="button button-secondary" type="button" (click)="clearFilters()">Limpiar filtros</button> }</section>
+        <section class="state-card"><h3>{{ hasFilters() ? 'No hay juegos con esos filtros' : 'No hay juegos disponibles' }}</h3><p>{{ hasFilters() ? 'Prueba con otros filtros o limpia la búsqueda.' : 'No hay productos publicados por ahora.' }}</p>@if (hasFilters()) { <button class="button button-secondary" type="button" (click)="clearFilters()">Limpiar filtros</button> }</section>
       } @else {
         <div class="product-grid">
           @for (product of products(); track product.id) { <store-product-card [product]="product" /> }
         </div>
         @if (pageCount() > 1) {
           <nav class="pagination" aria-label="Páginas del catálogo">
-            <button class="button button-secondary" type="button" [disabled]="page() <= 1" (click)="changePage(page() - 1)">← Anterior</button>
+            <button class="button button-secondary" type="button" [disabled]="page() <= 1" (click)="changePage(page() - 1)">Anterior</button>
             <span>Página {{ page() }} de {{ pageCount() }}</span>
-            <button class="button button-secondary" type="button" [disabled]="page() >= pageCount()" (click)="changePage(page() + 1)">Siguiente →</button>
+            <button class="button button-secondary" type="button" [disabled]="page() >= pageCount()" (click)="changePage(page() + 1)">Siguiente</button>
           </nav>
         }
       }
     </section>
   `,
   styles: [`
-    .catalog-intro { display: flex; align-items: flex-end; justify-content: space-between; gap: 2rem; margin: 2.6rem 0 2.3rem; }
-    .catalog-intro h1 { margin: .5rem 0 .4rem; font-size: clamp(2.4rem, 6vw, 4.25rem); letter-spacing: -.055em; line-height: 1.02; }
-    .catalog-intro p:not(.eyebrow) { max-width: 42rem; margin: 0; color: var(--muted); font-size: 1.05rem; line-height: 1.65; }
-    .intro-note { display: flex; min-width: 14rem; align-items: center; gap: .75rem; padding: .85rem 1rem; border: 1px solid var(--line); border-radius: .9rem; background: #fff; }
-    .intro-note > span { display: grid; width: 2.25rem; aspect-ratio: 1; place-items: center; border-radius: .7rem; background: var(--accent-soft); color: var(--accent); font-size: 1.1rem; }
-    .intro-note strong, .intro-note small { display: block; }
-    .intro-note strong { font-size: .85rem; }
-    .intro-note small { margin-top: .16rem; color: var(--muted); font-size: .75rem; }
+    .catalog-intro { margin: 2rem 0 1.65rem; }
+    .catalog-intro h1 { margin: 0 0 .4rem; font-size: 2.25rem; letter-spacing: -.03em; line-height: 1.15; }
+    .catalog-intro p { max-width: 42rem; margin: 0; color: var(--muted); line-height: 1.6; }
     .catalog-section { margin-bottom: 4rem; }
     .section-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
-    .section-heading h2 { margin: .3rem 0 0; font-size: 1.65rem; letter-spacing: -.035em; }
+    .section-heading h2 { margin: 0; font-size: 1.2rem; letter-spacing: -.02em; }
     .result-count { color: var(--muted); font-size: .85rem; }
     .filter-panel { margin-bottom: 1.4rem; padding: 1rem; border: 1px solid var(--line); border-radius: var(--radius-lg); background: #fff; }
-    .search-field { min-height: 3rem; display: flex; align-items: center; gap: .6rem; padding: 0 .85rem; border: 1px solid var(--line); border-radius: .7rem; background: var(--surface-soft); }
-    .search-field span { color: var(--muted); font-size: 1.4rem; line-height: 1; }
+    .search-field { min-height: 3rem; display: flex; align-items: center; padding: 0 .85rem; border: 1px solid var(--line); border-radius: .65rem; background: var(--surface-soft); }
+    .search-field:focus-within { border-color: var(--accent); outline: 2px solid var(--accent-soft); outline-offset: 1px; }
     .search-field input { width: 100%; border: 0; outline: 0; background: transparent; color: var(--ink); }
     .search-field input:focus-visible { outline: none; }
     .filter-row { display: flex; align-items: flex-end; gap: .75rem; margin-top: .85rem; flex-wrap: wrap; }
@@ -99,20 +91,29 @@ import { CatalogService } from '../catalog.service';
     .filter-error { margin: .75rem 0 0; color: var(--danger); font-size: .82rem; }
     .price-error { color: var(--danger); font-size: .72rem; line-height: 1.35; }
     .product-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.2rem; }
-    .state-card { min-height: 16rem; margin-top: 1rem; padding: 2rem; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 1px dashed var(--line-strong); border-radius: var(--radius-lg); background: rgb(255 255 255 / 65%); text-align: center; }
-    .state-icon { display: grid; width: 2.7rem; aspect-ratio: 1; place-items: center; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-size: 1.25rem; font-weight: 800; }
-    .state-card h3 { margin: .9rem 0 .35rem; font-size: 1.25rem; }
+    .state-card { min-height: 13rem; margin-top: 1rem; padding: 2rem 1rem; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+    .state-card h3 { margin: 0 0 .4rem; font-size: 1.15rem; }
     .state-card p { max-width: 28rem; margin: 0 0 1rem; color: var(--muted); line-height: 1.55; }
     .pagination { display: flex; align-items: center; justify-content: center; gap: 1rem; margin-top: 1.6rem; }
     .pagination span { color: var(--muted); font-size: .85rem; }
     .skeleton-card { overflow: hidden; padding-bottom: 1rem; border: 1px solid var(--line); border-radius: var(--radius-lg); background: #fff; }
-    .skeleton-cover, .skeleton-line { background: linear-gradient(90deg, #eceef2 25%, #f6f7f9 50%, #eceef2 75%); background-size: 200% 100%; animation: shimmer 1.5s infinite; }
+    .skeleton-cover, .skeleton-line { background: #eceef2; }
     .skeleton-cover { aspect-ratio: 16/9; }
     .skeleton-line { height: .85rem; margin: 1rem 1rem 0; border-radius: 99px; }
     .skeleton-line.short { width: 55%; margin-top: .6rem; }
-    @keyframes shimmer { to { background-position: -200% 0; } }
-    @media (max-width: 900px) { .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .intro-note { display: none; } }
-    @media (max-width: 560px) { .catalog-intro { margin: 2rem 0 1.8rem; } .filter-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); } .search-field { grid-column: 1 / -1; } .sort-field { grid-column: 1 / -1; } .apply-button { grid-column: 1 / -1; } .clear-button { grid-column: 1 / -1; } .product-grid { grid-template-columns: 1fr; gap: .9rem; } .section-heading h2 { font-size: 1.45rem; } .pagination { gap: .5rem; } .pagination .button { padding-inline: .65rem; font-size: .78rem; } }
+    @media (max-width: 900px) { .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 560px) {
+      .catalog-intro { margin: 1.5rem 0 1.25rem; }
+      .catalog-intro h1 { font-size: 1.85rem; }
+      .filter-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .filter-row > *, .field { min-width: 0; }
+      .price-field { min-width: 0; max-width: none; }
+      .sort-field { min-width: 0; grid-column: 1 / -1; }
+      .search-field, .apply-button, .clear-button { grid-column: 1 / -1; }
+      .product-grid { grid-template-columns: 1fr; gap: .9rem; }
+      .pagination { gap: .5rem; }
+      .pagination .button { padding-inline: .65rem; font-size: .78rem; }
+    }
   `],
 })
 export class CatalogPage implements OnInit {

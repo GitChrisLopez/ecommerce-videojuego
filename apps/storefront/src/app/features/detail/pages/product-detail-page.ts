@@ -30,7 +30,7 @@ import { ProductDetailService } from '../product-detail.service';
           }
         </section>
         <section class="product-info" aria-labelledby="product-title">
-          <div class="meta-row"><span class="classification">{{ game.clasificacionEdad.sistema }} {{ game.clasificacionEdad.valor }}</span><span class="stock"><span aria-hidden="true">●</span> {{ game.keysDisponibles }} keys disponibles</span></div>
+          <div class="meta-row"><span class="classification">Clasificación {{ game.clasificacionEdad.sistema }} {{ game.clasificacionEdad.valor }}</span><span class="stock">{{ game.keysDisponibles }} keys disponibles</span></div>
           <h1 id="product-title">{{ game.nombre }}</h1>
           <p class="description">{{ game.descripcion }}</p>
           <div class="taxonomy">
@@ -43,14 +43,14 @@ import { ProductDetailService } from '../product-detail.service';
             <label class="quantity-field" for="quantity">Cantidad<select id="quantity" [value]="quantity()" (change)="setQuantity($event)">@for (amount of quantities(); track amount) { <option [value]="amount">{{ amount }}</option> }</select></label>
             <button class="button button-primary add-button" type="button" [disabled]="adding() || game.keysDisponibles < 1" (click)="addToCart(game)">{{ adding() ? 'Agregando…' : 'Añadir al carrito' }}</button>
             @if (cartMessage()) { <p class="cart-message" role="status">{{ cartMessage() }}</p> }
-            <a class="cart-link" routerLink="/carrito">Ver mi carrito <span aria-hidden="true">→</span></a>
+            <a class="cart-link" routerLink="/carrito">Ver carrito</a>
           </div>
-          <p class="digital-note"><span aria-hidden="true">✓</span> Producto digital. Tus keys estarán en el detalle del pedido después del pago aprobado.</p>
+          <p class="digital-note">Las keys se muestran en el pedido después de aprobar el pago.</p>
         </section>
       </article>
 
       <section class="reviews-section" aria-labelledby="reviews-title">
-        <div class="reviews-heading"><div><p class="eyebrow">OPINIONES</p><h2 id="reviews-title">Reseñas de jugadores</h2></div><span class="review-count">{{ reviews().length }} {{ reviews().length === 1 ? 'reseña' : 'reseñas' }}</span></div>
+        <div class="reviews-heading"><h2 id="reviews-title">Reseñas</h2><span class="review-count">{{ reviews().length }} {{ reviews().length === 1 ? 'reseña' : 'reseñas' }}</span></div>
         @if (session.isAuthenticated()) {
           <div class="review-form-card">
             <h3>Comparte tu experiencia</h3>
@@ -72,11 +72,11 @@ import { ProductDetailService } from '../product-detail.service';
         } @else if (reviewState() === 'error') {
           <div class="review-empty"><p>{{ reviewsError() }}</p><button type="button" class="text-button" (click)="loadReviews(game.id)">Volver a intentar</button></div>
         } @else if (reviewState() === 'empty') {
-          <div class="review-empty"><span aria-hidden="true">✦</span><h3>Aún no hay reseñas</h3><p>Sé la primera persona en compartir su experiencia.</p></div>
+          <div class="review-empty"><h3>Aún no hay reseñas</h3><p>Las reseñas de este juego aparecerán aquí.</p></div>
         } @else {
           <div class="review-list">
             @for (review of reviews(); track review.id) {
-              <article class="review-card"><div class="review-top"><span class="review-stars" [attr.aria-label]="review.calificacion + ' de 5 estrellas'">{{ stars(review.calificacion) }}</span><time [attr.datetime]="review.fecha">{{ formatDate(review.fecha) }}</time></div><p>{{ review.comentario }}</p><small>Compra verificada</small></article>
+              <article class="review-card"><div class="review-top"><span class="review-stars" [attr.aria-label]="review.calificacion + ' de 5 estrellas'">{{ stars(review.calificacion) }}</span><time [attr.datetime]="review.fecha">{{ formatDate(review.fecha) }}</time></div><p>{{ review.comentario }}</p></article>
             }
           </div>
         }
@@ -101,14 +101,13 @@ import { ProductDetailService } from '../product-detail.service';
     .meta-row { display: flex; align-items: center; justify-content: space-between; gap: .8rem; flex-wrap: wrap; }
     .classification { padding: .32rem .55rem; border: 1px solid var(--line-strong); border-radius: .5rem; color: var(--muted-ink); font-size: .73rem; font-weight: 800; }
     .stock { color: var(--success); font-size: .8rem; font-weight: 700; }
-    .stock span { font-size: .6rem; }
-    h1 { margin: .9rem 0 .7rem; font-size: clamp(2.1rem, 4.2vw, 3.3rem); letter-spacing: -.05em; line-height: 1.05; }
+    h1 { margin: .9rem 0 .7rem; font-size: 2.25rem; letter-spacing: -.03em; line-height: 1.15; }
     .description { margin: 0; color: var(--muted); font-size: 1rem; line-height: 1.7; }
     .taxonomy { display: grid; gap: .65rem; margin: 1.25rem 0; }
     .taxonomy > div { display: flex; gap: .75rem; color: var(--muted-ink); font-size: .85rem; }
     .taxonomy-label { min-width: 5.2rem; color: var(--muted); font-weight: 700; }
     .subtle-error { margin: 0; color: var(--muted); font-size: .8rem; }
-    .purchase-box { padding: 1.15rem; border: 1px solid var(--line); border-radius: var(--radius-lg); background: #fff; box-shadow: 0 8px 25px rgb(24 30 52 / 4%); }
+    .purchase-box { padding: 1.15rem; border: 1px solid var(--line); border-radius: var(--radius-lg); background: #fff; }
     .price-label { display: block; color: var(--muted); font-size: .76rem; }
     .price { display: block; margin-top: .15rem; font-size: 1.75rem; letter-spacing: -.03em; }
     .quantity-field { display: grid; grid-template-columns: 1fr 5rem; align-items: center; gap: .75rem; margin-top: 1rem; color: var(--muted-ink); font-size: .86rem; font-weight: 700; }
@@ -116,11 +115,10 @@ import { ProductDetailService } from '../product-detail.service';
     .add-button { width: 100%; margin-top: .8rem; }
     .cart-message { margin: .7rem 0 0; color: var(--success); font-size: .84rem; font-weight: 700; }
     .cart-link { display: block; margin-top: .75rem; color: var(--accent); font-size: .82rem; font-weight: 700; text-align: center; text-decoration: none; }
-    .digital-note { display: flex; gap: .45rem; margin: .9rem 0 0; color: var(--muted); font-size: .76rem; line-height: 1.5; }
-    .digital-note span { color: var(--success); font-weight: 900; }
-    .reviews-section { padding: 2rem 0 4rem; border-top: 1px solid var(--line); }
-    .reviews-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; margin-bottom: 1.1rem; }
-    .reviews-heading h2 { margin: .3rem 0 0; font-size: 1.65rem; letter-spacing: -.035em; }
+    .digital-note { margin: .9rem 0 0; color: var(--muted); font-size: .8rem; line-height: 1.5; }
+    .reviews-section { padding: 1.75rem 0 4rem; border-top: 1px solid var(--line); }
+    .reviews-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
+    .reviews-heading h2 { margin: 0; font-size: 1.35rem; letter-spacing: -.02em; }
     .review-count { color: var(--muted); font-size: .82rem; }
     .review-form-card, .review-signin { margin-bottom: 1.3rem; padding: 1.2rem; border: 1px solid var(--line); border-radius: var(--radius-lg); background: #fff; }
     .review-form-card h3 { margin: 0; font-size: 1.05rem; }
@@ -137,9 +135,8 @@ import { ProductDetailService } from '../product-detail.service';
     .form-alert, .success-message { margin: 0 0 .8rem; padding: .7rem .85rem; border-radius: .6rem; font-size: .84rem; }
     .form-alert { border: 1px solid #efc8c8; background: #fff3f3; color: #842e2e; }
     .success-message { border: 1px solid #b8dfca; background: #eef9f2; color: #24613e; }
-    .review-empty { padding: 1.6rem; border: 1px dashed var(--line-strong); border-radius: var(--radius-lg); color: var(--muted); text-align: center; }
-    .review-empty > span { color: var(--accent); font-size: 1.2rem; }
-    .review-empty h3 { margin: .45rem 0 .2rem; color: var(--ink); font-size: 1rem; }
+    .review-empty { padding: 1.2rem 0; color: var(--muted); text-align: center; }
+    .review-empty h3 { margin: 0 0 .2rem; color: var(--ink); font-size: 1rem; }
     .review-empty p { margin: .2rem 0; font-size: .85rem; }
     .text-button { margin-top: .35rem; border: 0; background: none; color: var(--accent); font-weight: 700; cursor: pointer; }
     .review-list { display: grid; gap: .8rem; }
@@ -148,10 +145,9 @@ import { ProductDetailService } from '../product-detail.service';
     .review-stars { color: #b77b07; letter-spacing: .05em; }
     .review-top time { color: var(--muted); font-size: .76rem; }
     .review-card p { margin: .6rem 0; color: var(--muted-ink); line-height: 1.6; white-space: pre-line; }
-    .review-card small { color: var(--muted); font-size: .74rem; }
     .review-loading { color: var(--muted); }
     @media (max-width: 760px) { .product-detail { grid-template-columns: 1fr; gap: 1.25rem; } .product-info { padding: 0; } }
-    @media (max-width: 520px) { .review-signin { align-items: flex-start; flex-direction: column; } .reviews-heading h2 { font-size: 1.4rem; } }
+    @media (max-width: 520px) { h1 { font-size: 1.9rem; } .review-signin { align-items: flex-start; flex-direction: column; } }
     @media (prefers-reduced-motion: reduce) { .loader { animation: none; } }
   `],
 })
@@ -210,7 +206,7 @@ export class ProductDetailPage implements OnInit {
     this.cart.addItem({ productoId: game.id, cantidad: this.quantity() }).subscribe({
       next: () => {
         this.adding.set(false);
-        this.cartMessage.set('Listo, agregamos el juego a tu carrito.');
+        this.cartMessage.set('Juego agregado al carrito.');
       },
       error: (error: unknown) => {
         this.adding.set(false);
@@ -250,7 +246,7 @@ export class ProductDetailPage implements OnInit {
     this.service.createReview({ productoId: productId, ...this.reviewForm.getRawValue() }).subscribe({
       next: () => {
         this.sendingReview.set(false);
-        this.reviewSuccess.set('Gracias por compartir tu experiencia.');
+        this.reviewSuccess.set('Reseña publicada.');
         this.reviewForm.reset({ calificacion: 5, comentario: '' });
         this.loadReviews(productId);
       },
