@@ -27,7 +27,7 @@ const env = {
     JWT_SECRET: jwtSecret,
     JWT_EXPIRES_IN: '60m',
     FRONTEND_ORIGIN: 'http://localhost:5173',
-    FRONTEND_ORIGINS: 'http://localhost:5173,http://localhost:4200,http://localhost:4300',
+    FRONTEND_ORIGINS: 'http://localhost:5173,http://localhost:4200,http://localhost:4201,http://localhost:4300',
     UPLOADS_DIR: uploadsDirectory,
     PORT: String(port),
     SEED_ADMIN_NAME: 'Admin de integración',
@@ -116,7 +116,7 @@ try {
     const database = new PrismaClient({ datasourceUrl: `file:${dbPath.replace(/\\/g, '/')}` });
     try {
         assert.equal(await database.usuario.count(), 2, 'la semilla repetida no duplica usuarios');
-        assert.equal(await database.producto.count(), 12, 'la semilla deja el catálogo ampliado de juegos de ejemplo');
+        assert.equal(await database.producto.count(), 12, 'la semilla deja 12 juegos variados para probar el catálogo');
         assert.ok(await database.keyDigital.count() >= 15, 'la semilla deja keys de prueba');
         assert.equal((await database.keyDigital.findUniqueOrThrow({ where: { clave: 'DEMO-AVENTURA-001' } })).estado, 'RETIRADA', 'la semilla repetida no reactiva keys ya vendidas o retiradas');
         const cuenta = await database.usuario.findUniqueOrThrow({ where: { correo: adminEmail } });
@@ -145,7 +145,7 @@ try {
         headers: { Origin: 'http://localhost:5173', 'Access-Control-Request-Method': 'GET' },
     });
     assert.equal(permitido.response.headers.get('access-control-allow-origin'), 'http://localhost:5173');
-    for (const origin of ['http://localhost:4200', 'http://localhost:4300']) {
+    for (const origin of ['http://localhost:4200', 'http://localhost:4201', 'http://localhost:4300']) {
         const front = await pedir(base, '/users', { metodo: 'OPTIONS', headers: { Origin: origin, 'Access-Control-Request-Method': 'GET' } });
         assert.equal(front.response.headers.get('access-control-allow-origin'), origin, `CORS permite ${origin}`);
     }

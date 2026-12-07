@@ -11,7 +11,7 @@ npm install
 Copy-Item .env.example .env
 ```
 
-Edita `.env`: configura un `JWT_SECRET` aleatorio de al menos 32 bytes, dos contraseñas privadas para la semilla y los orígenes exactos de las aplicaciones en `FRONTEND_ORIGINS` (por ejemplo `http://localhost:4200,http://localhost:4300`). No compartas ni agregues `.env` al repositorio. Los valores de `.env.example` son solo de relleno.
+Edita `.env`: configura un `JWT_SECRET` aleatorio de al menos 32 bytes, dos contraseñas privadas para la semilla y los orígenes exactos de las aplicaciones en `FRONTEND_ORIGINS` (por ejemplo `http://localhost:4200,http://localhost:4201,http://localhost:4300`). No compartas ni agregues `.env` al repositorio. Los valores de `.env.example` son solo de relleno.
 
 La base local predeterminada es `prisma/dev.db`. Los comandos preparan el archivo automáticamente; no se necesita instalar ni levantar un servidor de base de datos.
 
@@ -60,7 +60,7 @@ npm --prefix apps/storefront ci
 npm --prefix apps/storefront start -- --host localhost --port 4200
 ```
 
-Abre `http://localhost:4200`. La dirección de la API se configura en [`apps/storefront/public/app-config.json`](apps/storefront/public/app-config.json). Para desarrollo local debe apuntar a `http://localhost:3000`. En el `.env` local de la API, `FRONTEND_ORIGINS` debe incluir `http://localhost:4200` y `http://localhost:4300`; si el archivo ya existe, cambia solo esa variable para conservar el resto de la configuración. No reemplaces ni publiques `.env`.
+Abre `http://localhost:4200`. La dirección de la API se configura en [`apps/storefront/public/app-config.json`](apps/storefront/public/app-config.json). Para desarrollo local debe apuntar a `http://localhost:3000`. En el `.env` local de la API, `FRONTEND_ORIGINS` debe incluir `http://localhost:4200`, `http://localhost:4201` y `http://localhost:4300`; si el archivo ya existe, cambia solo esa variable para conservar el resto de la configuración. No reemplaces ni publiques `.env`.
 
 El portal incluye catálogo, filtros, detalle compartible, reseñas, registro, inicio y cierre de sesión, carrito, checkout digital e historial de pedidos. La semilla no crea órdenes: el historial comienza vacío y se llena al comprar desde el portal. Si una cuenta recién creada no tiene método de pago, puede crear uno simulado desde el checkout sin introducir datos bancarios.
 
@@ -94,6 +94,10 @@ Para compilar y ejecutar sus pruebas:
 npm --prefix apps/backoffice run build
 npm --prefix apps/backoffice test -- --watch=false
 ```
+
+## PWA móvil del cliente
+
+La PWA móvil es una aplicación Angular independiente, documentada en [apps/mobile](apps/mobile/README.md). Reutiliza la API y cubre catálogo, compra, reseñas, órdenes y biblioteca cifrada. Para ejecutarla junto con el portal y el panel, usa `http://localhost:4201`; el `.env.example` ya incluye los tres orígenes de desarrollo.
 
 ## Documento PDF
 
